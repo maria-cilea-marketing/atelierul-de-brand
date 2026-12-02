@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelierul de brand</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("atelier-tema")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap">
@@ -28,6 +29,7 @@ h4{font-size:13px;font-weight:600;color:var(--soft);margin:12px 0 6px}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:18px max(4vw,16px);border-bottom:1px solid var(--line)}
 nav{display:flex;gap:6px;flex-wrap:wrap}
 nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav button.theme{border:0;background:none;font-size:15px;padding:10px 14px;border-radius:999px;color:var(--soft)}
 nav a[aria-current=page]{background:var(--btn);color:var(--btnink)}
 .page{padding:24px max(4vw,16px) 56px;max-width:1440px;margin:0 auto}
 .page[hidden]{display:none}
@@ -109,8 +111,14 @@ details.gpt ol{margin:0 0 8px;padding-left:20px;font-size:14px}
 .wprev{position:sticky;top:16px;display:grid;gap:12px}
 .wprev canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
 .wprev .cvp{max-width:70%}
+.stylegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stylegrid button{height:auto;padding:8px;text-align:left;line-height:1.3;display:grid;gap:4px;align-content:start}
+.stylegrid button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.stylegrid canvas{width:100%;height:auto;display:block;border-radius:6px}
+.stylegrid b{font-size:15px}
+.stylegrid span{font-size:13px;font-weight:400;color:var(--soft)}
 @media(max-width:980px){.wizgrid{grid-template-columns:minmax(0,1fr)}.wprev{position:static;order:-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}.wprev .cvp{max-width:100%}}
-@media(max-width:520px){.pal,.fpair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.pal,.fpair{grid-template-columns:minmax(0,1fr)}.stylegrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:980px){.make,.brandgrid{grid-template-columns:minmax(0,1fr)}.make .steps{display:contents}.st-kind{order:-3}.st-fmt{order:-2}.proof{position:static;order:-1}.kinds,.types{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
 
@@ -159,6 +167,7 @@ input[type=email]{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);bac
     <a href="#materiale" data-p="materiale">Materialele mele</a>
     <a href="#brand" data-p="brand">Brandul meu</a>
     <a href="#servicii" data-p="servicii">Ai nevoie de mai mult?</a>
+    <button type="button" class="theme" id="theme"></button>
   </nav>
 </header>
 
@@ -166,8 +175,8 @@ input[type=email]{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);bac
   <div class="wizgrid">
     <div>
       <h2 id="wTitle">Hai să-ți pregătim brandul</h2>
-      <p class="hint" id="wStep">Pasul 1 din 4</p>
-      <div class="bar"><span id="wBar" style="width:25%"></span></div>
+      <p class="hint" id="wStep">Pasul 1 din 5</p>
+      <div class="bar"><span id="wBar" style="width:20%"></span></div>
       <div id="wBody"></div>
       <div class="row wnav"><button id="wBack">Înapoi</button><button class="main" id="wNext">Continuă</button><button class="linkbtn" id="wSkip">Sari peste, folosesc brandul de exemplu</button></div>
       <p class="msg" id="wMsg"></p>
@@ -231,7 +240,7 @@ input[type=email]{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);bac
       </div>
       <div class="vars" id="vars" role="group" aria-label="Variante pentru pagina aleasă"></div>
       <div class="row actions">
-        <button id="surprise">Surprinde-mă</button>
+        <button id="surprise">Alte variante</button>
         <button id="saveLib">Salvează</button>
         <span id="dlBtns" class="row"></span>
       </div>
@@ -287,6 +296,8 @@ input[type=email]{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);bac
         <div><label for="bAddr">Adresă sau oraș</label><input type="text" id="bAddr"></div>
       </div>
       <h3 style="margin-top:24px">Regulile brandului</h3>
+      <label for="rStyle">Stilul</label>
+      <select id="rStyle"></select>
       <label>Fundaluri pe care le folosești</label>
       <div class="checks" id="bgRules"></div>
       <div class="two">
@@ -417,17 +428,27 @@ const KINDS={
  flyer:{n:"Flyer",d:"A5 sau A4, de tipărit",g:"Print",fm:["a5","a4"],pts:["anunt","oferta","eveniment","lista","foto"]},
  brosura:{n:"Broșură",d:"A5, mai multe pagini",g:"Print",fm:["b5"],multi:1,pts:["coperta","text","lista","citat","foto","final"],start:["coperta","text","lista","citat"]},
  carte:{n:"Carte de vizită",d:"Față și verso",g:"Print",fm:["cv"],multi:1,fixed:1,pts:["fata","verso"],start:["fata","verso"]}};
-const DEF={name:"Digital Insight",primary:"#6E0381",dark:"#42175B",accent:"#C6FF00",light:"#FFFFFF",fTitle:"Inter",fBody:"Inter",tone:"cald, direct, fără jargon",tagline:"Marketing pentru afaceri mici",logo:"",bgs:["principal","inchis","deschis","accent"],round:"rotund",deco:"ambele",phone:"0700 000 000",email:"contact@exemplu.ro",web:"digitact.studio",addr:"Mangalia"};
+const DEF={name:"Digital Insight",primary:"#6E0381",dark:"#42175B",accent:"#C6FF00",light:"#FFFFFF",fTitle:"Inter",fBody:"Inter",tone:"cald, direct, fără jargon",tagline:"Marketing pentru afaceri mici",logo:"",bgs:["principal","inchis","deschis","accent"],round:"rotund",deco:"ambele",style:"indraznet",phone:"0700 000 000",email:"contact@exemplu.ro",web:"digitact.studio",addr:"Mangalia"};
+/* stilul brandului: fonturi, colțuri, decoruri, cum arată eticheta și butonul. „Îndrăzneț” e aspectul de dinainte de stiluri */
+const STYLES={
+ elegant:{n:"Elegant",d:"Rafinat, cu litere fine",fonts:["Playfair Display","Lora"],round:"drept",deco:"ambele",tw:600,tag:"flat",cta:"line"},
+ jucaus:{n:"Jucăuș",d:"Vesel, cu forme rotunde",fonts:["Poppins","Nunito"],round:"rotund",deco:"ambele"},
+ indraznet:{n:"Îndrăzneț",d:"Puternic, cu contrast mare",fonts:["Archivo","Work Sans"],round:"rotund",deco:"ambele"},
+ natural:{n:"Natural",d:"Cald, cu forme organice",fonts:["Lora","DM Sans"],round:"rotund",deco:"ambele",tw:700},
+ minimalist:{n:"Minimalist",d:"Curat, cu mult spațiu liber",fonts:["Inter","Inter"],round:"drept",deco:"fara",tw:600,tag:"flat",cta:"text",tk:.9},
+ clasic:{n:"Clasic",d:"Sobru, de încredere",fonts:["Merriweather","Open Sans"],round:"drept",deco:"ambele",tag:"flat"}};
 let brand=JSON.parse(JSON.stringify(DEF));
+const STY=()=>STYLES[brand.style]||STYLES.indraznet;
 /* versiuni: brandul și fiecare material salvat au câmpul v (numărul structurii).
    Când se schimbă felul în care se salvează, crește *_V și se adaugă un pas nou în *_UP.
    Pașii vechi nu se șterg niciodată: un material de acum un an trece prin toți, pe rând. */
-const MAT_V=1,BRAND_V=1;
+const MAT_V=1,BRAND_V=2;
 const MAT_UP={
  1:o=>o /* v0 → v1: materialele de dinainte de numerotare au deja structura de azi, doar primesc numărul */
 };
 const BRAND_UP={
- 1:b=>b /* v0 → v1: la fel */
+ 1:b=>b, /* v0 → v1: la fel */
+ 2:b=>{if(!b.style)b.style="indraznet";return b} /* v1 → v2: apare stilul brandului; brandurile vechi păstrează aspectul de până acum */
 };
 function upgrade(o,V,UP){if(!o||typeof o!=="object")return o;let v=Number.isInteger(o.v)?o.v:0;if(v>=V)return o;o=JSON.parse(JSON.stringify(o));while(v<V){v++;o=UP[v](o)||o;o.v=v}return o}
 const upMat=o=>upgrade(o,MAT_V,MAT_UP),upBrand=b=>upgrade(b,BRAND_V,BRAND_UP);
@@ -456,6 +477,12 @@ function tw(f){return Math.max(...spec(f).split(";").map(Number))}
 function loadFont(f){const id="gf-"+f.replace(/\s/g,"");if(!document.getElementById(id)){const l=document.createElement("link");l.id=id;l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f.replace(/ /g,"+")+":wght@"+spec(f)+"&display=swap";document.head.appendChild(l)}
  return Promise.all([document.fonts.load(tw(f)+' 40px "'+f+'"',"ȘșȚțĂăÎîÂâ"),document.fonts.load('400 40px "'+f+'"',"ȘșȚț"),document.fonts.load('600 40px "'+f+'"',"Șș")]).catch(()=>{})}
 const font=(w,s,f)=>w+" "+s+'px "'+f+'", sans-serif';
+function tt(){const s=STY().tw,m=tw(brand.fTitle);return s?Math.min(s,m):m}
+function ensureFont(f){if(!f||FONTS.some(x=>x[0]===f))return;FONTS.push([f,"400"]);for(const id of["fTitle","fBody"]){const s=$(id);if(s)s.appendChild(el("option",{},f))}}
+/* diacritice cu virgulă și titluri fără punct la final, aplicate automat */
+const fixRo=s=>String(s).replace(/ş/g,"ș").replace(/Ş/g,"Ș").replace(/ţ/g,"ț").replace(/Ţ/g,"Ț");
+function fixIn(i){const v=i.value,n=fixRo(v);if(n!==v){const a=i.selectionStart,b=i.selectionEnd;i.value=n;try{i.setSelectionRange(a,b)}catch(e){}}return i.value}
+function cleanF(f){const o={};for(const k in f){let v=f[k];if(typeof v==="string"){v=fixRo(v);if(k==="title")v=v.replace(/([^.])\.\s*$/,"$1")}o[k]=v}return o}
 const IMG=new Map();
 function img(src){if(!src)return null;const c=IMG.get(src);if(c)return c.ok?c.im:null;const im=new Image();const rec={im,ok:false};IMG.set(src,rec);im.onload=()=>{rec.ok=true;schedule()};im.src=src;return null}
 function loadImg(src){return new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>{IMG.set(src,{im:i,ok:true});ok(i)};i.onerror=()=>ok(null);i.src=src})}
@@ -474,36 +501,64 @@ function wrap(ctx,t,w){const out=[];for(const para of String(t).split("\n")){let
 function fit(ctx,t,fam,wt,w,h,max,min,lh){for(let s=max;s>=min;s-=Math.max(1,s*.04)){ctx.font=font(wt,s,fam);const L=wrap(ctx,t,w);if(L.length*s*lh<=h&&!L.some(l=>ctx.measureText(l).width>w))return{L,s}}ctx.font=font(wt,min,fam);return{L:wrap(ctx,t,w),s:min}}
 function rad(h){return brand.round==="drept"?h*.08:h/2}
 function rr(ctx,x,y,w,h,r){r=Math.min(r,h/2,w/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
-function rings(ctx,cx,cy,r,c,u){if(brand.deco==="fara"||brand.deco==="puncte")return;ctx.strokeStyle=c;ctx.lineWidth=u*.012;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(cx,cy,r*(1-i*.24),0,Math.PI*2);ctx.stroke()}ctx.fillStyle=c;ctx.beginPath();ctx.arc(cx,cy,r*.22,0,Math.PI*2);ctx.fill()}
-function dots(ctx,x,y,cols,rows,g,r,c){if(brand.deco==="fara"||brand.deco==="cercuri")return;ctx.fillStyle=c;for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){ctx.beginPath();ctx.arc(x+i*g,y+j*g,r,0,Math.PI*2);ctx.fill()}}
+function rings(ctx,cx,cy,r,c,u){if(brand.deco==="fara"||brand.deco==="puncte")return;const st=brand.style,O=(k,a0,a1)=>{ctx.beginPath();ctx.arc(cx,cy,r*k,a0||0,a1||Math.PI*2);ctx.stroke()};ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineCap="round";
+ if(st==="elegant"){ctx.lineWidth=u*.004;O(1);O(.84)}
+ else if(st==="clasic"){ctx.lineWidth=u*.006;O(1);O(.92);O(.5)}
+ else if(st==="minimalist"){ctx.lineWidth=u*.005;O(1)}
+ else if(st==="jucaus"){ctx.lineWidth=u*.022;O(.78);ctx.beginPath();ctx.arc(cx-r*.42,cy+r*.38,r*.4,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(cx+r*.36,cy-r*.52,r*.13,0,Math.PI*2);ctx.fill()}
+ else if(st==="natural"){ctx.lineWidth=u*.016;for(let i=0;i<3;i++){const R=r*(1-i*.24);ctx.beginPath();for(let a=0;a<=64;a++){const t=a/64*Math.PI*2,q=R*(1+.07*Math.sin(3*t+i)+.04*Math.sin(5*t+2*i));a?ctx.lineTo(cx+q*Math.cos(t),cy+q*Math.sin(t)):ctx.moveTo(cx+q*Math.cos(t),cy+q*Math.sin(t))}ctx.closePath();ctx.stroke()}}
+ else{ctx.lineWidth=u*.012;for(let i=0;i<3;i++)O(1-i*.24);ctx.beginPath();ctx.arc(cx,cy,r*.22,0,Math.PI*2);ctx.fill()}
+ ctx.restore()}
+function dots(ctx,x,y,cols,rows,g,r,c){if(brand.deco==="fara"||brand.deco==="cercuri")return;const st=brand.style;ctx.fillStyle=c;
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){let px=x+i*g,py=y+j*g,rr_=r;
+  if(st==="elegant"){if((i+j)%2)continue;const q=r*1.15;ctx.beginPath();ctx.moveTo(px,py-q);ctx.lineTo(px+q,py);ctx.lineTo(px,py+q);ctx.lineTo(px-q,py);ctx.closePath();ctx.fill();continue}
+  if(st==="jucaus")rr_=(i+j)%2?r*.7:r*1.5;else if(st==="natural"){rr_=r*(.75+.5*Math.abs(Math.sin(i*12.99+j*78.23)));px+=Math.sin(i*3.1+j*1.7)*g*.12;py+=Math.cos(i*2.3+j*4.1)*g*.12}else if(st==="clasic"||st==="minimalist")rr_=r*.75;
+  ctx.beginPath();ctx.arc(px,py,rr_,0,Math.PI*2);ctx.fill()}}
 /* COVX: la coperta YouTube, poza din bandă se potrivește cu poza din toată imaginea */
 let COVX=null;
 function cover(ctx,im,x,y,w,h){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();const vy=COVX?y-COVX.t:y,vh=COVX?h+COVX.t+COVX.b:h;if(im){const r=Math.max(w/im.width,vh/im.height),iw=im.width*r,ih=im.height*r;ctx.drawImage(im,x+(w-iw)/2,vy+(vh-ih)/2,iw,ih)}else{ctx.fillStyle=brand.dark;ctx.fillRect(x,vy,w,vh);ctx.strokeStyle=rgba("#ffffff",.12);ctx.lineWidth=Math.max(w,vh)*.01;for(let i=-vh;i<w;i+=Math.max(w,vh)*.05){ctx.beginPath();ctx.moveTo(x+i,vy+vh);ctx.lineTo(x+i+vh,vy);ctx.stroke()}ctx.fillStyle=rgba("#ffffff",.7);ctx.font=font(600,Math.min(w,h)*.06,brand.fBody);ctx.textAlign="center";ctx.fillText("Adaugă o poză",w/h>2.2?x+w*.8:x+w/2,vy+vh/2);ctx.textAlign="left"}ctx.restore()}
 function initials(n){const w=String(n||"").trim().split(/\s+/).filter(Boolean);return(w.length>1?w[0][0]+w[1][0]:(w[0]||"").slice(0,2)).toUpperCase()}
-function logo(ctx,x,y,h,bg,al,plate){
+function logo(ctx,x,y,h,bg,al,plate){if(RL.logo&&h>RL.logo){y+=(h-RL.logo)/2;h=RL.logo}
  if(logoImg){const r=logoImg.width/logoImg.height,w=Math.min(h*r,h*5),hh=w/r,lx=al==="center"?x-w/2:al==="right"?x-w:x;
   if(plate){const p=h*.3;ctx.fillStyle=brand.light;rr(ctx,lx-p,y-p*.6,w+2*p,h+p*1.2,rad(h+p*1.2)*.6);ctx.fill()}
   ctx.drawImage(logoImg,lx,y+(h-hh)/2,w,hh);return}
- const s=h*.62;ctx.font=font(tw(brand.fTitle),s,brand.fTitle);const t=brand.name||"Numele afacerii";const w=ctx.measureText(t).width+s*.75,lx=al==="center"?x-w/2:al==="right"?x-w:x;
+ const s=h*.62;ctx.font=font(tt(),s,brand.fTitle);const t=fixRo(brand.name||"Numele afacerii");const w=ctx.measureText(t).width+s*.75,lx=al==="center"?x-w/2:al==="right"?x-w:x;
  ctx.fillStyle=hiOn(bg);if(brand.round==="drept")ctx.fillRect(lx,y+h*.5-s*.24,s*.48,s*.48);else{ctx.beginPath();ctx.arc(lx+s*.24,y+h*.5,s*.24,0,Math.PI*2);ctx.fill()}
  ctx.fillStyle=inkOn(bg);ctx.textBaseline="middle";ctx.textAlign="left";ctx.fillText(t,lx+s*.75,y+h*.52);ctx.textBaseline="alphabetic"}
 function stack(ctx,box,items,o){
  const al=o.align||"left",gap=o.gap;const M=[];
  for(const it of items){if(!it||!it.s||!String(it.s).trim())continue;
   if(it.k==="t"){const T=fit(ctx,it.s,it.fam,it.wt,box.w*(it.wf||1),box.h*it.hf,it.max,it.min,it.lh);M.push(Object.assign({},it,{T,h:T.L.length*T.s*it.lh}))}
-  else{ctx.font=font(it.wt||700,it.size,it.fam||brand.fBody);const w=Math.min(box.w,ctx.measureText(it.s).width+it.size*(it.pad||1.8));M.push(Object.assign({},it,{w,h:it.size*(it.hm||2.2)}))}}
+  else{ctx.font=font(it.wt||700,it.size,it.fam||brand.fBody);ctx.letterSpacing=it.ls?it.size*it.ls+"px":"0px";const w=Math.min(box.w,ctx.measureText(it.s).width+it.size*(it.pad||1.8));ctx.letterSpacing="0px";M.push(Object.assign({},it,{w,h:it.size*(it.hm||2.2)}))}}
  const total=M.reduce((a,p)=>a+p.h,0)+gap*Math.max(0,M.length-1);
- let y=o.anchor==="top"?box.y:o.anchor==="center"?box.y+(box.h-total)/2:box.y+box.h-total;const y0=y;
+ let y=o.anchor==="top"||total>box.h?box.y:o.anchor==="center"?box.y+(box.h-total)/2:box.y+box.h-total;const y0=y;
  const X=w=>al==="center"?box.x+(box.w-w)/2:box.x;
  for(const p of M){
   if(p.k==="t"){ctx.fillStyle=p.c;ctx.globalAlpha=p.alpha||1;ctx.font=font(p.wt,p.T.s,p.fam);ctx.textAlign=al;p.T.L.forEach((l,i)=>ctx.fillText(l,al==="center"?box.x+box.w/2:box.x,y+p.T.s*p.lh*i+p.T.s*.92));ctx.globalAlpha=1}
-  else{if(p.fill){ctx.fillStyle=p.fill;rr(ctx,X(p.w),y,p.w,p.h,rad(p.h)*(p.k==="cta"?.45:1));ctx.fill()}ctx.fillStyle=p.c;ctx.font=font(p.wt||700,p.size,p.fam||brand.fBody);ctx.textAlign=p.fill?"center":al;const tx=p.fill?X(p.w)+p.w/2:(al==="center"?box.x+box.w/2:box.x);ctx.fillText(p.s,tx,y+p.h*.64,p.w-(p.fill?p.size:0))}
+  else{const k=p.k==="cta"&&brand.style!=="jucaus"?.45:1;if(p.fill){if(p.line){const lw=Math.max(2,p.size*.09);ctx.strokeStyle=p.fill;ctx.lineWidth=lw;rr(ctx,X(p.w)+lw/2,y+lw/2,p.w-lw,p.h-lw,rad(p.h)*k);ctx.stroke()}else{ctx.fillStyle=p.fill;rr(ctx,X(p.w),y,p.w,p.h,rad(p.h)*k);ctx.fill()}}
+   ctx.fillStyle=p.c;ctx.font=font(p.wt||700,p.size,p.fam||brand.fBody);ctx.letterSpacing=p.ls?p.size*p.ls+"px":"0px";ctx.textAlign=p.fill?"center":al;const tx=p.fill?X(p.w)+p.w/2:(al==="center"?box.x+box.w/2:box.x);ctx.fillText(p.s,tx,y+p.h*.64,p.w-(p.fill?p.size:0));
+   if(p.under){const uw=Math.min(ctx.measureText(p.s).width,box.w),ux=al==="center"?box.x+(box.w-uw)/2:box.x;ctx.fillRect(ux,y+p.h*.64+p.size*.2,uw,Math.max(2,p.size*.07))}ctx.letterSpacing="0px"}
   y+=p.h+gap}
  ctx.textAlign="left";return{top:y0,bottom:y-gap}}
-function T(s,c,u,max,hf,o){return Object.assign({k:"t",s,c,fam:brand.fTitle,wt:tw(brand.fTitle),max:u*max,min:u*.04,hf,lh:1.08},o||{})}
-function B(s,c,u,hf,o){return Object.assign({k:"t",s,c,fam:brand.fBody,wt:400,max:u*.045,min:u*.024,hf,lh:1.35,alpha:.9},o||{})}
-function Pl(s,fill,c,size,o){return Object.assign({k:"p",s,fill,c,size,hm:1.9,pad:1.6,wt:600},o||{})}
-function C(s,fill,c,size){return{k:"cta",s,fill,c,size,hm:2.4,pad:2.2,wt:700}}
+/* reguli de design pe fiecare format (pagina Notion „REGULI DESIGN PER LIVRABIL”), aplicate automat.
+   tMax/tMin: titlu, bMax/bMin: text, tag/cta: etichetă și buton, *Floor: sub cât nu coboară niciodată. Valorile sunt în pixeli la mărimea de export. */
+const PTP=300/72;let RL={};
+function rulesFor(fmt,pt){const cov=pt==="coperta"||pt==="sectiune";return({
+ post:{tMax:110,tMin:64,bMin:32},car:{tMax:110,tMin:64,bMin:32},story:{tMax:120,tMin:64,bMin:40},
+ pres:{tMax:cov?88:60,tMin:cov?64:48,tFloor:40,bMax:36,bMin:28,bFloor:24,tag:24,cta:30,logo:64},
+ ytb:{tMax:110,tMin:72,bMax:40,bMin:34,tag:30,tagMin:26},
+ a5:{tMax:40*PTP,tMin:28*PTP,bMin:10.5*PTP},a4:{tMax:60*PTP,tMin:40*PTP,bMin:11.5*PTP},
+ b5:{bMax:12*PTP,bMin:10*PTP,bFloor:9*PTP}})[fmt]||{}}
+function T(s,c,u,max,hf,o){const it=Object.assign({k:"t",s,c,fam:brand.fTitle,wt:tt(),max:u*max*(STY().tk||1),min:u*.04,hf,lh:1.08},o||{});
+ if(!it.nocap){if(RL.tMin&&it.max<RL.tMin)it.max=RL.tMin;if(RL.tMax)it.max=Math.min(it.max,RL.tMax);it.min=Math.min(it.min,RL.tFloor||Infinity,it.max)}return it}
+function B(s,c,u,hf,o){const it=Object.assign({k:"t",s,c,fam:brand.fBody,wt:400,max:u*.045,min:u*.024,hf,lh:1.35,alpha:.9},o||{});
+ if(RL.bMin&&it.max<RL.bMin)it.max=RL.bMin;if(RL.bMax)it.max=Math.min(it.max,RL.bMax);it.min=Math.min(it.min,RL.bFloor||Infinity,it.max);return it}
+const clampR=(v,lo,hi)=>Math.min(hi||Infinity,Math.max(lo||0,v));
+function Pl(s,fill,c,size,o){return Object.assign({k:"p",s,fill,c,size:clampR(size,RL.tagMin,RL.tag),hm:1.9,pad:1.6,wt:600},o||{})}
+function C(s,fill,c,size){return{k:"cta",s,fill,c,size:clampR(size,RL.ctaMin,RL.cta),hm:2.4,pad:2.2,wt:700}}
+/* eticheta și butonul după stilul brandului: plin, doar cu contur sau doar text */
+function sT(p,bg){if(STY().tag!=="flat"||!p.fill)return p;const hi=p.fill;return Object.assign(p,{s:String(p.s||"").toUpperCase(),fill:null,c:cr(hi,bg)>=3?hi:inkOn(bg),size:p.size*.92,hm:1.5,ls:.14,wt:700})}
+function sC(p,bg){const m=STY().cta;if(!p.fill)return p;if(m==="line")return Object.assign(p,{line:1,c:inkOn(bg),fill:cr(p.fill,bg)>=1.6?p.fill:inkOn(bg)});if(m==="text")return Object.assign(p,{s:p.s?p.s+"  →":"",fill:null,c:cr(p.fill,bg)>=3?p.fill:inkOn(bg),hm:1.6,under:1});return p}
 function contacts(){return[brand.phone,brand.email,brand.web,brand.addr].map(s=>String(s||"").trim()).filter(Boolean)}
 function contactRows(ctx,x,y,w,h,s,c,dot,al){const L=contacts();if(!L.length)return;if(al==="center"&&h<s*1.7*L.length){const t=L.join("   ·   ");let fs=s;ctx.font=font(500,fs,brand.fBody);while(ctx.measureText(t).width>w&&fs>s*.45){fs*=.94;ctx.font=font(500,fs,brand.fBody)}ctx.fillStyle=c;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(t,x+w/2,y+Math.min(h,fs*2)/2);ctx.textAlign="left";ctx.textBaseline="alphabetic";return}const rh=Math.min(s*1.7,h/L.length);let fs=Math.min(s,rh/1.35);ctx.font=font(500,fs,brand.fBody);while(L.some(t=>ctx.measureText(t).width>w-fs*1.4)&&fs>s*.5){fs*=.94;ctx.font=font(500,fs,brand.fBody)}
  L.forEach((t,i)=>{const cy=y+rh*i+rh/2;ctx.textBaseline="middle";if(al==="center"){ctx.fillStyle=c;ctx.textAlign="center";ctx.fillText(t,x+w/2,cy)}else{ctx.fillStyle=dot;ctx.beginPath();ctx.arc(x+fs*.3,cy,fs*.22,0,Math.PI*2);ctx.fill();ctx.fillStyle=c;ctx.textAlign="left";ctx.fillText(t,x+fs*1.1,cy)}});ctx.textAlign="left";ctx.textBaseline="alphabetic"}
@@ -517,19 +572,24 @@ function gen(pt,f){
  if(pt==="final")return{tag:"",title:f.title,text:contacts().slice(0,2).join(" · "),cta:f.cta};
  return{tag:f.tag||"",title:f.title||"",text:f.text||"",cta:f.cta||""}}
 function textCol(ctx,box,g,bg,u,o){const ink=inkOn(bg),hi=hiOn(bg),k=o.compact?.82:1,cta=o.ctaFill||hi;
- return stack(ctx,box,[Pl(g.tag,hi,inkOn(hi),u*.034*k),T(g.title,ink,u,o.tmax,g.text?(o.compact?.5:.42):.62,{min:u*.042}),B(g.text,ink,u,.2,{max:u*.042*k}),C(g.cta,cta,inkOn(cta),u*.036*k)],{anchor:o.anchor,align:o.align,gap:u*.032*(o.compact?.6:1)})}
+ return stack(ctx,box,[sT(Pl(g.tag,hi,inkOn(hi),u*.034*k),bg),T(g.title,ink,u,o.tmax,g.text?(o.compact?.5:.42):.62,{min:u*.042}),B(g.text,ink,u,.2,{max:u*.042*k}),sC(C(g.cta,cta,inkOn(cta),u*.036*k),bg)],{anchor:o.anchor,align:o.align,gap:u*.032*(o.compact?.6:1)})}
 
 function draw(cv,pg,fmt,opt){
  opt=opt||{};const Fm=FMTS[fmt],W=Fm.W,H=Fm.H,b=Fm.bleed||0,sc=opt.scale||1;cv.width=Math.max(1,Math.round(W*sc));cv.height=Math.max(1,Math.round(H*sc));const ctx=cv.getContext("2d");ctx.setTransform(sc,0,0,sc,0,0);
  if(Fm.band)return drawBand(cv,ctx,pg,Fm,sc,opt);
  if(opt.collect){const Cl=opt.collect;ctx.fillText=function(s,x,y,mw){s=String(s);if(!s.trim())return;const w=ctx.measureText(s).width;Cl.push({s,x,y,w:mw?Math.min(w,mw):w,font:ctx.font,fill:ctx.fillStyle,align:ctx.textAlign,base:ctx.textBaseline,alpha:ctx.globalAlpha})}}
- const W0=W-2*b,H0=H-2*b,wide=W0/H0>1.6,yt=fmt==="ytb",u=wide?H0*1.5:Math.min(W0,H0),m=(wide?H0*.13:u*.075)+b,sx=Fm.sx||0,ml=fmt==="li"?W*.27:m+sx,mr=m+sx,top=fmt==="story"?H*.11:m,bot=fmt==="story"?H*.1:m;
- const tmax=yt?.13:wide?(W0/H0>3?.12:.1):fmt==="story"?.12:.105;
- const f=pg.f||{},g=gen(pg.pt,f),bg=bgHex(pg.bg),ink=inkOn(bg),hi=hiOn(bg),L=pg.layout,ph=img(pg.photo);
+ RL=rulesFor(fmt,pg.pt);
+ /* margini: prezentarea 110 px în lateral și 80 sus/jos; story lasă 250 px liberi sus și jos (numele contului, butoanele);
+    Facebook ține textul departe de margini, pentru că pe telefon se taie lateralele */
+ const W0=W-2*b,H0=H-2*b,wide=W0/H0>1.6,yt=fmt==="ytb",pres=fmt==="pres",u=wide?H0*1.5:Math.min(W0,H0),m=pres?110:(wide?H0*.13:u*.075)+b,sx=Fm.sx||0,ml=fmt==="li"?W*.27:fmt==="fb"?W*.17:m+sx,mr=fmt==="fb"?W*.17:m+sx,top=fmt==="story"?250:pres?80:m,bot=fmt==="story"?250:pres?80:m;const dm=fmt==="fb"?W*.04:ml-m;
+ const tmax=yt?.19:wide?(W0/H0>3?.12:.1):fmt==="story"?.12:.105;
+ const f=cleanF(pg.f||{}),g=gen(pg.pt,f),bg=bgHex(pg.bg),ink=inkOn(bg),hi=hiOn(bg),L=pg.layout,ph=img(pg.photo);
+ /* YouTube: cel mult un titlu și un rând scurt, fără buton (zona vizibilă pe telefon e mică) */
+ if(yt){f.cta="";g.cta=""}
  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.textBaseline="alphabetic";
  if(L==="bloc"){
   rings(ctx,W-b-u*.1,top+u*.06,u*(wide?.42:.3),hi,u);if(!wide)dots(ctx,W-m-u*.2,H-bot-u*.12,5,3,u*.045,u*.008,hi);
-  logo(ctx,ml,top,u*.075,bg,"left");const y=top+(wide?u*.085:u*.2);textCol(ctx,{x:ml,y,w:(wide?W*.56-(ml-m):W-2*m),h:H-y-(wide?bot*.8:bot)},g,bg,u,{anchor:"bottom",tmax,compact:wide});
+  logo(ctx,ml,top,u*.075,bg,"left");const y=top+(wide?u*.085:u*.2);textCol(ctx,{x:ml,y,w:(wide?W*.56-dm:W-2*m-(brand.deco==="ambele"||brand.deco==="puncte"?u*.24:0)),h:H-y-(wide?bot*.8:bot)},g,bg,u,{anchor:"bottom",tmax,compact:wide});
  }else if(L==="impartit"){
   const lb=brand.light,col=pg.bg==="deschis"?brand.primary:bg;ctx.fillStyle=lb;ctx.fillRect(0,0,W,H);
   if(wide){const pw=W*.4;ctx.fillStyle=col;ctx.fillRect(W-pw,0,pw,H);rings(ctx,W-pw/2,H/2,H0*.32,hiOn(col),u);dots(ctx,W-pw+H0*.1,b+H0*.16,4,3,H0*.07,H0*.012,inkOn(col));
@@ -544,22 +604,22 @@ function draw(cv,pg,fmt,opt){
  }else if(L==="banda"){
   const bh=wide?H0*.26:u*.17,by=H-bh-b-(fmt==="story"?H*.07:0),bcy=yt?(by+(H+338)/2)/2:by+bh/2;ctx.fillStyle=hi;ctx.fillRect(0,by,W,H-by);
   logo(ctx,W-mr,bcy-bh*.25,bh*.5,hi,"right");dots(ctx,W-m-u*.2,top,5,4,u*.045,u*.008,hi);
-  textCol(ctx,{x:ml,y:top,w:wide?W*.62-(ml-m):W-2*m,h:by-top-u*.03},Object.assign({},g,{cta:""}),bg,u,{anchor:"center",tmax,compact:wide});
+  textCol(ctx,{x:ml,y:top,w:wide?W*.62-dm:W-2*m,h:by-top-u*.03},Object.assign({},g,{cta:""}),bg,u,{anchor:"center",tmax,compact:wide});
   if(g.cta){const mw=wide?W*.5:(W-2*m)*.5;let cs=u*.04;ctx.font=font(700,cs,brand.fBody);while(ctx.measureText(g.cta+"  →").width>mw&&cs>u*.022){cs*=.94;ctx.font=font(700,cs,brand.fBody)}ctx.fillStyle=inkOn(hi);ctx.textBaseline="middle";ctx.fillText(g.cta+"  →",ml,bcy,mw);ctx.textBaseline="alphabetic"}
  }else if(L==="oferta"){
   rings(ctx,W-b-u*.08,top+u*.04,u*(wide?.38:.24),hi,u);logo(ctx,ml,top,u*.075,bg,"left");const y=top+u*(wide?.1:.16),k=wide?.8:1;
-  stack(ctx,{x:ml,y,w:(wide?W*.55-(ml-m):W-2*m),h:H-y-bot},[T(f.big,hi,u,wide?.22:.3,.36,{lh:1,min:u*.06}),T(f.title,ink,u,tmax*.85,.26),B(f.text,ink,u,.12,{max:u*.04*k}),Pl(f.until?"Valabil până la "+f.until:"",null,ink,u*.034*k,{hm:1.5,wt:600}),C(f.cta,hi,inkOn(hi),u*.036*k)],{anchor:"bottom",gap:u*.028*(wide?.6:1)});
+  stack(ctx,{x:ml,y,w:(wide?W*.55-dm:W-2*m),h:H-y-bot},[T(f.big,hi,u,wide?.22:.3,.36,{lh:1,min:u*.06,nocap:1}),T(f.title,ink,u,tmax*.85,.26),B(f.text,ink,u,.12,{max:u*.04*k}),Pl(f.until?"Valabil până la "+f.until:"",null,ink,u*.034*k,{hm:1.5,wt:600}),sC(C(f.cta,hi,inkOn(hi),u*.036*k),bg)],{anchor:"bottom",gap:u*.028*(wide?.6:1)});
  }else if(L==="eveniment"){
   logo(ctx,ml,top,u*.075,bg,"left");dots(ctx,W-m-u*.2,top+u*.01,5,3,u*.045,u*.008,hi);
   const cw=wide?H0*.62:u*.5,chh=wide?H0*.5:u*.24,cx=ml,cy=wide?(H-chh)/2+u*.03:top+u*.15;
   ctx.fillStyle=hi;rr(ctx,cx,cy,cw,chh,rad(chh)*.25);ctx.fill();
-  const D=fit(ctx,f.date||"Data",brand.fTitle,tw(brand.fTitle),cw*.84,chh*.7,chh*.5,u*.03,1.02);ctx.fillStyle=inkOn(hi);ctx.font=font(tw(brand.fTitle),D.s,brand.fTitle);const dh=D.L.length*D.s*1.02;D.L.forEach((l,i)=>ctx.fillText(l,cx+cw*.08,cy+(chh-dh)/2+D.s*(i*1.02+.88)));
+  const D=fit(ctx,f.date||"Data",brand.fTitle,tt(),cw*.84,chh*.7,chh*.5,u*.03,1.02);ctx.fillStyle=inkOn(hi);ctx.font=font(tt(),D.s,brand.fTitle);const dh=D.L.length*D.s*1.02;D.L.forEach((l,i)=>ctx.fillText(l,cx+cw*.08,cy+(chh-dh)/2+D.s*(i*1.02+.88)));
   const box=wide?{x:cx+cw+u*.05,y:top,w:W-cx-cw-u*.05-mr,h:H-top-bot}:{x:m,y:cy+chh+u*.06,w:W-2*m,h:H-cy-chh-u*.06-bot};
-  stack(ctx,box,[Pl(f.place,null,hi,u*.04*(wide?.8:1),{hm:1.6,wt:700}),T(f.title,ink,u,tmax*.95,f.text?.45:.6),B(f.text,ink,u,.2,{max:u*.042*(wide?.8:1)}),C(f.cta,hi,inkOn(hi),u*.036*(wide?.82:1))],{anchor:wide?"center":"top",gap:u*.03*(wide?.6:1)});
+  stack(ctx,box,[Pl(f.place,null,hi,u*.04*(wide?.8:1),{hm:1.6,wt:700}),T(f.title,ink,u,tmax*.95,f.text?.45:.6),B(f.text,ink,u,.2,{max:u*.042*(wide?.8:1)}),sC(C(f.cta,hi,inkOn(hi),u*.036*(wide?.82:1)),bg)],{anchor:wide?"center":"top",gap:u*.03*(wide?.6:1)});
  }else if(L==="citat"){
-  ctx.fillStyle=hi;ctx.font=font(tw(brand.fTitle),u*(wide?.3:.36),brand.fTitle);ctx.fillText("”",ml-u*.01,wide?top+u*.2:top+u*.26);const qx=wide?ml+u*.19:ml;
+  ctx.fillStyle=hi;ctx.font=font(tt(),u*(wide?.3:.36),brand.fTitle);ctx.fillText("”",ml-u*.01,wide?top+u*.2:top+u*.26);const qx=wide?ml+u*.19:ml;
   const lh=u*.065;logo(ctx,W-mr,H-bot-lh,lh,bg,"right");const q=f.quote?f.quote.replace(/^[„"“]+|[”"]+$/g,"")+"”":"";
-  stack(ctx,{x:qx,y:top+u*(wide?0:.2),w:(wide?W*.72-(qx-m):W-2*m),h:H-top-u*(wide?0:.2)-bot-(wide?0:lh+u*.04)},[T(q,ink,u,.085,.62,{lh:1.18,wt:Math.min(700,tw(brand.fTitle))}),{k:"t",s:f.author,c:hi,fam:brand.fBody,wt:700,max:u*.044,min:u*.026,hf:.1,lh:1.2},B(f.role,ink,u,.1,{max:u*.036})],{anchor:"center",gap:u*.025});
+  stack(ctx,{x:qx,y:top+u*(wide?0:.2),w:(wide?W*.72-(qx-m):W-2*m),h:H-top-u*(wide?0:.2)-bot-(wide?0:lh+u*.04)},[T(q,ink,u,.085,.62,{lh:1.18,wt:Math.min(700,tt())}),{k:"t",s:f.author,c:hi,fam:brand.fBody,wt:700,max:u*.044,min:u*.026,hf:.1,lh:1.2},B(f.role,ink,u,.1,{max:u*.036})],{anchor:"center",gap:u*.025});
  }else if(L==="lista"||L==="lista2"){
   const items=String(f.items||"").split("\n").map(s=>s.trim()).filter(Boolean).slice(0,5);let lb=bg,area;
   if(L==="lista"){logo(ctx,ml,top,u*.065,bg,"left");const r=stack(ctx,{x:ml,y:top+u*.12,w:(wide?W*.36:W-2*m),h:wide?H-top-u*.12-bot:H0*.26},[T(f.title,ink,u,wide?.085:.09,.95)],{anchor:"top",gap:0});
@@ -568,15 +628,15 @@ function draw(cv,pg,fmt,opt){
    if(wide){const pw=W*.4;ctx.fillStyle=col;ctx.fillRect(0,0,pw,H);logo(ctx,ml,m*.7,u*.06,col,"left");stack(ctx,{x:ml,y:m*.7+u*.09,w:pw-ml-m*.7,h:H-m*.7-u*.09-m*.7},[T(f.title,inkOn(col),u,.085,.95)],{anchor:"center",gap:0});area={x:pw+m,y:m*.8,w:W-pw-2*m,h:H-m*1.6}}
    else{const phh=H*(fmt==="story"?.32:.36);ctx.fillStyle=col;ctx.fillRect(0,0,W,phh);logo(ctx,m,top,u*.065,col,"left");rings(ctx,W-b-u*.12,top+u*.02,u*.16,hiOn(col),u);stack(ctx,{x:m,y:top+u*.1,w:W-2*m-u*.26,h:phh-top-u*.1-m*.6},[T(f.title,inkOn(col),u,.09,.95)],{anchor:"bottom",gap:0});area={x:m,y:phh+m*.7-b,w:W-2*m,h:H-phh-m*.7+b-bot-u*.11}}}
   const bgc=L==="lista2"?lb:bg,ic=L==="lista2"?(pg.bg==="deschis"?brand.primary:bg):hiOn(bg);
-  const n=Math.max(1,items.length),rowH=area.h/n,cr_=Math.min(rowH*.34,u*.04);let s=Math.min(u*.048,rowH*.36);const tw_=area.w-cr_*2-u*.03;
+  const n=Math.max(1,items.length),rowH=area.h/n,cr_=Math.min(rowH*.34,u*.04);let s=Math.min(u*.048,rowH*.36,RL.bMax||Infinity);const tw_=area.w-cr_*2-u*.03;
   for(;s>u*.022;s*=.95){ctx.font=font(600,s,brand.fBody);if(items.every(t=>wrap(ctx,t,tw_).length*s*1.25<=rowH*.9))break}
   items.forEach((t,i)=>{const cy=area.y+rowH*i+rowH/2;ctx.fillStyle=ic;if(L==="lista"){ctx.beginPath();ctx.arc(area.x+cr_,cy,cr_,0,Math.PI*2);ctx.fill();ctx.fillStyle=inkOn(ic);ctx.font=font(800,cr_*1.1,brand.fBody);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(i+1),area.x+cr_,cy+cr_*.04)}
    else{rr(ctx,area.x,cy-cr_,cr_*2,cr_*2,rad(cr_*2)*.3);ctx.fill();ctx.strokeStyle=inkOn(ic);ctx.lineWidth=cr_*.22;ctx.beginPath();ctx.moveTo(area.x+cr_*.55,cy);ctx.lineTo(area.x+cr_*.9,cy+cr_*.38);ctx.lineTo(area.x+cr_*1.5,cy-cr_*.4);ctx.stroke()}
    ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle=inkOn(bgc);ctx.font=font(600,s,brand.fBody);const Ls=wrap(ctx,t,tw_);Ls.forEach((l,j)=>ctx.fillText(l,area.x+cr_*2+u*.03,cy+(j-(Ls.length-1)/2)*s*1.25));ctx.textBaseline="alphabetic"});
-  if(f.cta&&!wide){const cs=u*.034;ctx.font=font(700,cs,brand.fBody);ctx.fillStyle=L==="lista2"?ic:hiOn(bg);ctx.fillText(f.cta+"  →",m,H-bot-cs*.2)}
+  if(f.cta&&!wide){const cs=u*.034;ctx.font=font(700,cs,brand.fBody);ctx.fillStyle=L==="lista2"?(cr(ic,lb)>=3?ic:inkOn(lb)):hiOn(bg);ctx.fillText(f.cta+"  →",m,H-bot-cs*.2)}
  }else if(L==="foto"){
   cover(ctx,ph,0,0,W,H);if(wide){const g2=ctx.createLinearGradient(0,0,W*.75,0);g2.addColorStop(0,rgba(brand.dark,.9));g2.addColorStop(1,rgba(brand.dark,0));ctx.fillStyle=g2;ctx.fillRect(0,0,W,H)}else{const gr=ctx.createLinearGradient(0,H*.3,0,H);gr.addColorStop(0,rgba(brand.dark,0));gr.addColorStop(.55,rgba(brand.dark,.75));gr.addColorStop(1,rgba(brand.dark,.95));ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
-  logo(ctx,ml+(logoImg?u*.02:0),top,u*.07,brand.dark,"left",true);const y=wide?top+u*.085:H*.42;textCol(ctx,{x:ml,y,w:wide?W*.5-(ml-m):W-2*m,h:H-y-bot},g,brand.dark,u,{anchor:"bottom",tmax,compact:wide});
+  logo(ctx,ml+(logoImg?u*.02:0),top,u*.07,brand.dark,"left",true);const y=wide?top+u*.085:H*.42;textCol(ctx,{x:ml,y,w:wide?W*.5-dm:W-2*m,h:H-y-bot},g,brand.dark,u,{anchor:"bottom",tmax,compact:wide});
  }else if(L==="fotosplit"){
   if(wide){const pw=W*.46;cover(ctx,ph,W-pw,0,pw,H);logo(ctx,ml,m*.8,u*.07,bg,"left");textCol(ctx,{x:ml,y:m*.8+u*.085,w:W-pw-m-ml,h:H-m*.8-u*.085-m*.6},g,bg,u,{anchor:"center",tmax,compact:true})}
   else{const phh=H*(fmt==="story"?.5:.52);cover(ctx,ph,0,0,W,phh);logo(ctx,m,top,u*.07,brand.dark,"left",true);textCol(ctx,{x:m,y:phh+m*.8-b,w:W-2*m,h:H-phh-m*.8+b-bot},g,bg,u,{anchor:"top",tmax:tmax*.95})}
@@ -599,20 +659,20 @@ function draw(cv,pg,fmt,opt){
   if(L==="avatar2"){ctx.strokeStyle=hi;ctx.lineWidth=W*.024;ctx.beginPath();ctx.arc(W/2,H/2,W*.42,0,Math.PI*2);ctx.stroke()}
   if(L==="avatar3"){ctx.fillStyle=hi;ctx.fillRect(0,H*.7,W,H*.3);const N=fit(ctx,brand.name||"",brand.fBody,700,W*.56,W*.07,W*.064,W*.03,1.1);ctx.fillStyle=inkOn(hi);ctx.font=font(700,N.s,brand.fBody);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(N.L.join(" "),W/2,H*.79,W*.6);ctx.textAlign="left";ctx.textBaseline="alphabetic"}
   if(logoImg){const r=logoImg.width/logoImg.height,h=Math.min(W*.42,W*.62/Math.min(r,5))*k;logo(ctx,W/2,cy-h/2,h,bg,"center")}
-  else{const t=String(f.mono||"").trim().slice(0,3).toUpperCase()||initials(brand.name);if(!t){ctx.fillStyle=hi;ctx.beginPath();ctx.arc(W/2,cy,W*.12*k,0,Math.PI*2);ctx.fill()}else{const S=fit(ctx,t,brand.fTitle,tw(brand.fTitle),W*.56*k,W*.4*k,W*.36*k,W*.1,1);ctx.fillStyle=ink;ctx.font=font(tw(brand.fTitle),S.s,brand.fTitle);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(S.L.join(""),W/2,cy+S.s*.04,W*.6);ctx.textAlign="left";ctx.textBaseline="alphabetic"}}
+  else{const t=String(f.mono||"").trim().slice(0,3).toUpperCase()||initials(brand.name);if(!t){ctx.fillStyle=hi;ctx.beginPath();ctx.arc(W/2,cy,W*.12*k,0,Math.PI*2);ctx.fill()}else{const S=fit(ctx,t,brand.fTitle,tt(),W*.56*k,W*.4*k,W*.36*k,W*.1,1);ctx.fillStyle=ink;ctx.font=font(tt(),S.s,brand.fTitle);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(S.L.join(""),W/2,cy+S.s*.04,W*.6);ctx.textAlign="left";ctx.textBaseline="alphabetic"}}
  }else if(L==="avfoto"||L==="avfoto2"){
   if(L==="avfoto"){cover(ctx,ph,0,0,W,H);ctx.strokeStyle=hi;ctx.lineWidth=W*.035;ctx.beginPath();ctx.arc(W/2,H/2,W*.475,0,Math.PI*2);ctx.stroke()}
   else{const R=W*.39;ctx.save();ctx.beginPath();ctx.arc(W/2,H/2,R,0,Math.PI*2);ctx.clip();cover(ctx,ph,W/2-R,H/2-R,2*R,2*R);ctx.restore();ctx.strokeStyle=hi;ctx.lineWidth=W*.014;ctx.beginPath();ctx.arc(W/2,H/2,R+W*.03,0,Math.PI*2);ctx.stroke()}
  }else if(L==="cvfata"||L==="cvfata2"){
   const lh=logoImg?H0*.3:H0*.2;
-  if(L==="cvfata"){rings(ctx,W-b-H0*.02,H-b-H0*.02,H0*.42,hi,u*.6);const ty=H/2-lh/2-(f.tagline?H0*.06:0);logo(ctx,W/2,ty,lh,bg,"center");if(f.tagline){const T2=fit(ctx,f.tagline,brand.fBody,500,W0*.8,H0*.12,H0*.07,H0*.04,1.2);ctx.fillStyle=ink;ctx.globalAlpha=.88;ctx.font=font(500,T2.s,brand.fBody);ctx.textAlign="center";ctx.fillText(T2.L.join(" "),W/2,ty+lh+H0*.13);ctx.globalAlpha=1;ctx.textAlign="left"}}
-  else{const sw=W0*.16;ctx.fillStyle=hi;ctx.fillRect(W-b-sw,0,sw+b,H);dots(ctx,W-b-sw*.72,b+H0*.2,3,5,sw*.22,sw*.04,inkOn(hi));const lx=b+H0*.16;logo(ctx,lx,H/2-lh/2-(f.tagline?H0*.05:0),lh,bg,"left");if(f.tagline){const T2=fit(ctx,f.tagline,brand.fBody,500,W0*.6,H0*.12,H0*.065,H0*.04,1.2);ctx.fillStyle=ink;ctx.globalAlpha=.88;ctx.font=font(500,T2.s,brand.fBody);ctx.fillText(T2.L.join(" "),lx,H/2+lh/2+H0*.08);ctx.globalAlpha=1}}
+  if(L==="cvfata"){rings(ctx,W-b-H0*.02,H-b-H0*.02,H0*.42,hi,u*.6);const ty=H/2-lh/2-(f.tagline?H0*.06:0);logo(ctx,W/2,ty,lh,bg,"center");if(f.tagline){const T2=fit(ctx,f.tagline,brand.fBody,500,W0*.8,H0*.12,H0*.07,7*PTP,1.2);ctx.fillStyle=ink;ctx.globalAlpha=.88;ctx.font=font(500,T2.s,brand.fBody);ctx.textAlign="center";ctx.fillText(T2.L.join(" "),W/2,ty+lh+H0*.13);ctx.globalAlpha=1;ctx.textAlign="left"}}
+  else{const sw=W0*.16;ctx.fillStyle=hi;ctx.fillRect(W-b-sw,0,sw+b,H);dots(ctx,W-b-sw*.72,b+H0*.2,3,5,sw*.22,sw*.04,inkOn(hi));const lx=b+H0*.16;logo(ctx,lx,H/2-lh/2-(f.tagline?H0*.05:0),lh,bg,"left");if(f.tagline){const T2=fit(ctx,f.tagline,brand.fBody,500,W0*.6,H0*.12,H0*.065,7*PTP,1.2);ctx.fillStyle=ink;ctx.globalAlpha=.88;ctx.font=font(500,T2.s,brand.fBody);ctx.fillText(T2.L.join(" "),lx,H/2+lh/2+H0*.08);ctx.globalAlpha=1}}
  }else if(L==="cvverso"||L==="cvverso2"){
   if(L==="cvverso"){const sw=b+H0*.05;ctx.fillStyle=hi;ctx.fillRect(0,0,sw,H);const x=b+H0*.16,lh=H0*.13;logo(ctx,W-b-H0*.1,b+H0*.1,lh,bg,"right");
-   const N=fit(ctx,f.person||"",brand.fTitle,tw(brand.fTitle),W0*.6,H0*.2,H0*.12,H0*.06,1.05);ctx.fillStyle=ink;ctx.font=font(tw(brand.fTitle),N.s,brand.fTitle);ctx.fillText(N.L[0]||"",x,b+H0*.36);
+   const N=fit(ctx,f.person||"",brand.fTitle,tt(),W0*.6,H0*.2,Math.min(H0*.12,12*PTP),H0*.06,1.05);ctx.fillStyle=ink;ctx.font=font(tt(),N.s,brand.fTitle);ctx.fillText(N.L[0]||"",x,b+H0*.36);
    ctx.fillStyle=hi;ctx.font=font(600,H0*.06,brand.fBody);ctx.fillText(f.prole||"",x,b+H0*.36+H0*.1);
    contactRows(ctx,x,b+H0*.55,W0*.8,H0*.36,H0*.055,ink,hi)}
-  else{rings(ctx,b+H0*.02,b+H0*.02,H0*.3,hi,u*.5);const N=fit(ctx,f.person||"",brand.fTitle,tw(brand.fTitle),W0*.8,H0*.18,H0*.11,H0*.06,1.05);ctx.fillStyle=ink;ctx.textAlign="center";ctx.font=font(tw(brand.fTitle),N.s,brand.fTitle);ctx.fillText(N.L[0]||"",W/2,b+H0*.3);ctx.fillStyle=hi;ctx.font=font(600,H0*.058,brand.fBody);ctx.fillText(f.prole||"",W/2,b+H0*.4);ctx.textAlign="left";
+  else{rings(ctx,b+H0*.02,b+H0*.02,H0*.3,hi,u*.5);const N=fit(ctx,f.person||"",brand.fTitle,tt(),W0*.8,H0*.18,Math.min(H0*.11,12*PTP),H0*.06,1.05);ctx.fillStyle=ink;ctx.textAlign="center";ctx.font=font(tt(),N.s,brand.fTitle);ctx.fillText(N.L[0]||"",W/2,b+H0*.3);ctx.fillStyle=hi;ctx.font=font(600,H0*.058,brand.fBody);ctx.fillText(f.prole||"",W/2,b+H0*.4);ctx.textAlign="left";
    contactRows(ctx,b+W0*.1,b+H0*.47,W0*.8,H0*.32,H0*.05,ink,hi,"center");logo(ctx,W/2,H-b-H0*.17,H0*.1,bg,"center")}
  }
  if(opt.guides&&Fm.circle){ctx.save();ctx.fillStyle="rgba(0,0,0,.45)";ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(W/2,H/2,W/2,0,Math.PI*2);ctx.fill("evenodd");ctx.restore()}
@@ -661,7 +721,7 @@ function buildFields(){
  for(const k of t.f){const d=F[k];
   if(k==="photo"){box.appendChild(el("label",{for:"in-photo"},d.l));const w=el("div",{class:"photo"});const inp=el("input",{type:"file",id:"in-photo",accept:"image/png,image/jpeg,image/webp"});w.appendChild(inp);if(pg.photo){const im=el("img",{alt:"Poza aleasă"});im.src=pg.photo;w.appendChild(im);const del=el("button",{type:"button",class:"small"},"Scoate poza");del.onclick=()=>{pg.photo="";buildFields();renderAll()};w.appendChild(del)}
    inp.onchange=async e=>{const file=e.target.files[0];if(!file)return;pg.photo=await shrink(file,FMTS[cur.fmt].mm?3000:2000,.88);await loadImg(pg.photo);buildFields();renderAll()};box.appendChild(w);continue}
-  box.appendChild(el("label",{for:"in-"+k},d.l));const inp=el(d.a?"textarea":"input",d.a?{id:"in-"+k}:{type:"text",id:"in-"+k});if(d.ph)inp.placeholder=d.ph;if(k==="body")inp.style.minHeight="130px";inp.value=pg.f[k]||"";inp.oninput=()=>{pg.f[k]=inp.value;schedule()};box.appendChild(inp);
+  box.appendChild(el("label",{for:"in-"+k},d.l));const inp=el(d.a?"textarea":"input",d.a?{id:"in-"+k}:{type:"text",id:"in-"+k});if(d.ph)inp.placeholder=d.ph;if(k==="body")inp.style.minHeight="130px";inp.value=pg.f[k]||"";inp.oninput=()=>{pg.f[k]=fixIn(inp);schedule()};box.appendChild(inp);
   if(k==="title"&&t.ideas.length){const ide=el("div",{class:"ideas","aria-label":"Idei de titluri"});for(const s of t.ideas){const txt=s.replace("{b}",brand.name||"noi").replace("{until}",pg.f.until||"final de lună");const b=el("button",{type:"button"},txt);b.onclick=()=>{pg.f.title=txt;inp.value=txt;schedule()};ide.appendChild(b)}box.appendChild(ide)}}
  updPrompt()}
 function buildStrip(){const K=KINDS[cur.kind];$("pagesBox").hidden=!K.multi;if(!K.multi)return;const box=$("strip");box.innerHTML="";
@@ -693,7 +753,7 @@ $("addPage").onclick=()=>{const p=newPage($("addType").value,cur.pages.length);c
 $("delPage").onclick=()=>{if(cur.pages.length<2)return;cur.pages.splice(cur.sel,1);cur.sel=Math.max(0,cur.sel-1);makeVariants(false);buildAll()};
 $("movL").onclick=()=>{const i=cur.sel;if(i<1)return;[cur.pages[i-1],cur.pages[i]]=[cur.pages[i],cur.pages[i-1]];cur.sel--;buildAll()};
 $("movR").onclick=()=>{const i=cur.sel;if(i>=cur.pages.length-1)return;[cur.pages[i+1],cur.pages[i]]=[cur.pages[i],cur.pages[i+1]];cur.sel++;buildAll()};
-$("surprise").onclick=()=>{makeVariants(true);const v=variants[Math.floor(rnd()*variants.length)];P().layout=v.layout;P().bg=v.bg;buildVars();renderAll();msg("Am amestecat așezările și culorile. Alege varianta care îți place.")};
+$("surprise").onclick=()=>{makeVariants(true);const v=variants[Math.floor(rnd()*variants.length)];P().layout=v.layout;P().bg=v.bg;buildVars();renderAll();msg("Iată alte variante. Alege-o pe cea care îți place.")};
 function msg(t){$("msg").textContent=t}
 
 /* ChatGPT */
@@ -745,8 +805,10 @@ async function exportPPTX(){msg("Pregătesc fișierul PowerPoint…");try{const 
  const name=baseName()+".pptx";report(await saveFile(name,await pptx.write({outputType:"blob"})),name)}catch(e){failMsg(e,"PowerPoint")}}
 
 /* setup wizard */
-const PALS=[["Mov și lime","#6E0381","#42175B","#C6FF00","#FFFFFF"],["Albastru de încredere","#1F4E9C","#0F2747","#F2B705","#FFFFFF"],["Verde natural","#2F6B4F","#173628","#E9C46A","#FFFDF7"],["Teracotă caldă","#C4572F","#4A2216","#F4D35E","#FFF8F0"],["Roz modern","#D6336C","#3B0A1F","#FFD43B","#FFFFFF"],["Negru elegant","#1A1A1A","#000000","#C9A227","#F7F5F0"]];
-const PAIRS=[["Modern","Inter","Inter"],["Prietenos","Poppins","Nunito"],["Elegant","Playfair Display","Lora"],["Clasic","Merriweather","Open Sans"],["Puternic","Archivo","Work Sans"],["Sigur","Montserrat","Open Sans"]];
+const PALS=[["Mov și lime","#6E0381","#42175B","#C6FF00","#FFFFFF"],["Albastru de încredere","#1F4E9C","#0F2747","#F2B705","#FFFFFF"],["Verde natural","#2F6B4F","#173628","#E9C46A","#FFFDF7"],["Teracotă caldă","#C4572F","#4A2216","#F4D35E","#FFF8F0"],["Roz modern","#D6336C","#3B0A1F","#FFD43B","#FFFFFF"],["Negru elegant","#1A1A1A","#000000","#C9A227","#F7F5F0"],["Neutru, în gri","#4A4751","#26242B","#D8D4DE","#FFFFFF"]];
+/* culorile de pornire la configurare: neutre, până alege omul (din logo, din site sau o paletă) */
+const NEUTRU={primary:"#4A4751",dark:"#26242B",accent:"#D8D4DE",light:"#FFFFFF"};
+const PAIRS=[["Modern","Inter","Inter"],["Prietenos","Poppins","Nunito"],["Elegant","Playfair Display","Lora"],["Clasic","Merriweather","Open Sans"],["Puternic","Archivo","Work Sans"],["Sigur","Montserrat","Open Sans"],["Natural","Lora","DM Sans"]];
 const TONES=["cald și prietenos","profesionist și sobru","energic și direct","calm și empatic"];
 let wStep=0;
 const toHex=a=>"#"+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("").toUpperCase();
@@ -754,27 +816,57 @@ const mix=(h,k,t)=>{const a=rgb(h),b=rgb(k);return toHex(a.map((v,i)=>v+(b[i]-v)
 function paletteFrom(im){const n=80,s=n/Math.max(im.width,im.height),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));const x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data;const B=new Map();
  for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;const r=d[i],g=d[i+1],b=d[i+2];if(Math.min(r,g,b)>232)continue;const k=(r>>4)+","+(g>>4)+","+(b>>4);const e=B.get(k)||{n:0,r:0,g:0,b:0};e.n++;e.r+=r;e.g+=g;e.b+=b;B.set(k,e)}
  const cols=[...B.values()].sort((a,b)=>b.n-a.n).map(e=>({c:[e.r/e.n,e.g/e.n,e.b/e.n],n:e.n}));const picks=[];for(const e of cols){if(picks.every(p=>Math.hypot(...p.c.map((v,i)=>v-e.c[i]))>70))picks.push(e);if(picks.length>=6)break}
- if(!picks.length)return null;const chroma=c=>Math.max(...c)-Math.min(...c);const hx=p=>toHex(p.c);
+ return rolesFrom(picks)}
+/* din culorile găsite (în logo sau pe site) alege principala, închisa, accentul și deschisa */
+function rolesFrom(picks){if(!picks.length)return null;const chroma=c=>Math.max(...c)-Math.min(...c);const hx=p=>toHex(p.c);
  const prim=picks.slice(0,5).filter(p=>{const l=lum(hx(p));return l>.02&&l<.7}).sort((a,b)=>b.n*(.4+chroma(b.c)/255)-a.n*(.4+chroma(a.c)/255))[0]||picks[0];const P0=hx(prim);
  const darkP=picks.filter(p=>lum(hx(p))<.06&&p!==prim)[0];const D0=darkP?hx(darkP):mix(P0,"#000000",.55);
  const acc=picks.filter(p=>p!==prim&&p!==darkP&&chroma(p.c)>50).sort((a,b)=>cr(hx(b),P0)-cr(hx(a),P0))[0];const A0=acc&&cr(hx(acc),P0)>=1.8?hx(acc):(lum(P0)>.3?D0:mix(P0,"#ffffff",.72));
  return{primary:P0,dark:D0,accent:A0,light:"#FFFFFF"}}
 function wPrev(){if($("p-start").hidden)return;draw($("wPost"),{pt:"anunt",f:PT.anunt.ex,layout:"bloc",bg:"principal"},"post",{scale:.5});draw($("wCard"),{pt:"fata",f:{tagline:brand.tagline},layout:"cvfata",bg:"principal"},"cv",{scale:.5})}
-function wField(box,id,label,key,ph){box.appendChild(el("label",{for:id},label));const i=el("input",{type:"text",id});if(ph)i.placeholder=ph;i.value=brand[key]||"";i.oninput=()=>{brand[key]=i.value;saveBrand();wPrev()};box.appendChild(i);return i}
+function wField(box,id,label,key,ph){box.appendChild(el("label",{for:id},label));const i=el("input",{type:"text",id});if(ph)i.placeholder=ph;i.value=brand[key]||"";i.oninput=()=>{brand[key]=fixIn(i);saveBrand();wPrev()};box.appendChild(i);return i}
 function setColors(p){brand.primary=p.primary;brand.dark=p.dark;brand.accent=p.accent;brand.light=p.light;saveBrand();renderW()}
-function renderW(){const box=$("wBody");box.innerHTML="";$("wMsg").textContent="";$("wStep").textContent="Pasul "+(wStep+1)+" din 4";$("wBar").style.width=(wStep+1)*25+"%";$("wBack").hidden=wStep===0;$("wNext").textContent=wStep===3?"Gata, hai să creez":"Continuă";
- if(wStep===0){$("wTitle").textContent="Hai să-ți pregătim brandul";box.appendChild(el("p",{class:"hint"},"Durează cam două minute. Poți schimba orice mai târziu, din „Brandul meu”."));wField(box,"wName","Cum se numește afacerea ta?","name","ex.: Cofetăria Ana");wField(box,"wTag","Ce faci, pe scurt","tagline","ex.: Prăjituri de casă la comandă");wField(box,"wWeb","Site-ul tău (dacă ai)","web","ex.: cofetariaana.ro");setTimeout(()=>{const i=$("wName");if(i)i.focus()},0)}
+/* site-ul omului: îl citește funcția de pe Cloudflare (/api/site). Din fișierul deschis local nu merge, și atunci omul alege singur */
+const site={u:"",fonts:false,pair:null,msg:""};
+async function readSite(u){if(location.protocol==="file:")return null;try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),12000);const r=await fetch("api/site?u="+encodeURIComponent(u),{signal:ctl.signal});clearTimeout(t);if(!r.ok)return null;const d=await r.json();return d&&d.ok?d:null}catch(e){return null}}
+const andList=a=>a.length>1?a.slice(0,-1).join(", ")+" și "+a[a.length-1]:a[0];
+async function applySite(d){if(!d)return"Nu am putut citi automat site-ul. Alege culorile mai jos.";const got=[];
+ if(d.logo&&/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/.test(d.logo)&&!logoImg){await setLogo(d.logo);if(logoImg)got.push("logo-ul");else await setLogo("")}
+ const picks=[];for(const c of(Array.isArray(d.colors)?d.colors:[])){if(!/^#[0-9A-Fa-f]{6}$/.test(c.hex||""))continue;const e={c:rgb(c.hex),n:+c.n||1};if(picks.every(p=>Math.hypot(...p.c.map((v,i)=>v-e.c[i]))>70))picks.push(e)}
+ const pal=(picks.some(p=>Math.max(...p.c)-Math.min(...p.c)>=24)&&rolesFrom(picks))||(logoImg&&paletteFrom(logoImg));
+ if(pal){brand.primary=pal.primary;brand.dark=pal.dark;brand.accent=pal.accent;brand.light=pal.light;got.push("culorile")}
+ const fo=d.fonts||{},gl=Array.isArray(fo.google)?fo.google:[],okF=f=>typeof f==="string"&&/^[A-Za-z0-9 ]{2,40}$/.test(f)&&(FONTS.some(x=>x[0]===f)||gl.includes(f));
+ const ft=okF(fo.title)?fo.title:null,fb=okF(fo.body)?fo.body:null;
+ if(ft||fb){brand.fTitle=ft||fb;brand.fBody=fb||ft;ensureFont(brand.fTitle);ensureFont(brand.fBody);site.fonts=true;site.pair=["De pe site-ul tău",brand.fTitle,brand.fBody];await Promise.all([loadFont(brand.fTitle),loadFont(brand.fBody)]);got.push("fonturile")}
+ if(d.phone&&!brand.phone){brand.phone=fixRo(d.phone).slice(0,30);got.push("telefonul")}
+ if(d.email&&!brand.email){brand.email=String(d.email).slice(0,80);got.push("emailul")}
+ saveBrand();return got.length?"Am luat de pe site "+andList(got)+". Le poți schimba oricând.":"Am găsit site-ul, dar nu și culorile lui. Alege-le mai jos."}
+/* stilul: imaginile se desenează cu culorile și numele omului */
+function styleOver(k){const v=STYLES[k];return{style:k,round:v.round,deco:v.deco,fTitle:site.fonts?brand.fTitle:v.fonts[0],fBody:site.fonts?brand.fBody:v.fonts[1]}}
+function withBrand(o,fn){const old={};for(const k in o){old[k]=brand[k];brand[k]=o[k]}try{return fn()}finally{Object.assign(brand,old)}}
+function drawStyle(c,k){withBrand(styleOver(k),()=>draw(c,{pt:"anunt",f:PT.anunt.ex,layout:"bloc",bg:"principal"},"post",{scale:.25}))}
+async function chooseStyle(k){Object.assign(brand,styleOver(k));saveBrand();await Promise.all([loadFont(brand.fTitle),loadFont(brand.fBody)]);renderW()}
+const WN=5;
+function renderW(){const box=$("wBody");box.innerHTML="";$("wMsg").textContent="";$("wStep").textContent="Pasul "+(wStep+1)+" din "+WN;$("wBar").style.width=(wStep+1)*100/WN+"%";$("wBack").hidden=wStep===0;$("wNext").textContent=wStep===WN-1?"Gata, hai să creez":"Continuă";
+ if(wStep===0){$("wTitle").textContent="Hai să-ți pregătim brandul";box.appendChild(el("p",{class:"hint"},"Durează cam două minute. Poți schimba orice mai târziu, din „Brandul meu”."));wField(box,"wName","Cum se numește afacerea ta?","name","ex.: Cofetăria Ana");wField(box,"wTag","Ce faci, pe scurt","tagline","ex.: Prăjituri de casă la comandă");wField(box,"wWeb","Site-ul tău (dacă ai)","web","ex.: cofetariaana.ro");box.appendChild(el("p",{class:"hint"},"Dacă ai site, încercăm să luăm de acolo culorile, fonturile și logo-ul."));setTimeout(()=>{const i=$("wName");if(i)i.focus()},0)}
  else if(wStep===1){$("wTitle").textContent="Logo și culori";box.appendChild(el("label",{for:"wLogo"},"Încarcă logo-ul (dacă ai)"));const w=el("div",{class:"photo"});const inp=el("input",{type:"file",id:"wLogo",accept:"image/png,image/jpeg,image/webp,image/svg+xml"});w.appendChild(inp);if(logoImg){const im=el("img",{alt:"Logo"});im.src=brand.logo;w.appendChild(im);const del=el("button",{type:"button",class:"small"},"Scoate logo-ul");del.onclick=async()=>{await setLogo("");renderW()};w.appendChild(del)}box.appendChild(w);
   inp.onchange=async e=>{const f=e.target.files[0];if(!f)return;await setLogo(f.type==="image/svg+xml"?await readFile(f):await shrink(f,1600,.95));const p=logoImg&&paletteFrom(logoImg);if(p){setColors(p);$("wMsg").textContent="Am luat culorile din logo. Le poți ajusta mai jos."}else renderW()};
   box.appendChild(el("label",{},"Culorile tale"));const cc=el("div",{class:"colors"});for(const[k,n]of[["primary","Principală"],["dark","Închisă"],["accent","Accent"],["light","Deschisă"]]){const d=el("div");const ci=el("input",{type:"color","aria-label":"Culoarea "+n.toLowerCase()});ci.value=brand[k];ci.oninput=()=>{brand[k]=ci.value;saveBrand();wPrev()};d.appendChild(ci);d.appendChild(document.createTextNode(n));cc.appendChild(d)}box.appendChild(cc);
   box.appendChild(el("label",{},logoImg?"Sau alege o paletă gata făcută":"N-ai logo? Alege o paletă"));const pal=el("div",{class:"pal"});for(const p of PALS){const b=el("button",{type:"button","aria-pressed":String(brand.primary.toUpperCase()===p[1])});const sw=el("span",{class:"sw"});for(const c of p.slice(1)){const i=el("i");i.style.background=c;sw.appendChild(i)}b.appendChild(sw);b.appendChild(document.createTextNode(p[0]));b.onclick=()=>setColors({primary:p[1],dark:p[2],accent:p[3],light:p[4]});pal.appendChild(b)}box.appendChild(pal)}
- else if(wStep===2){$("wTitle").textContent="Stilul literelor";box.appendChild(el("p",{class:"hint"},"Alege perechea care seamănă cel mai mult cu felul în care vrei să arate afacerea ta."));const g=el("div",{class:"fpair"});
-  for(const p of PAIRS){loadFont(p[1]);loadFont(p[2]);const b=el("button",{type:"button","aria-pressed":String(brand.fTitle===p[1]&&brand.fBody===p[2])});b.appendChild(el("em",{},p[0]));const t=el("b",{},brand.name||"Numele afacerii");t.style.fontFamily='"'+p[1]+'", sans-serif';t.style.fontWeight=String(tw(p[1]));const s2=el("span",{},brand.tagline||"Așa arată textul obișnuit.");s2.style.fontFamily='"'+p[2]+'", sans-serif';b.append(t,s2);b.onclick=async()=>{brand.fTitle=p[1];brand.fBody=p[2];saveBrand();await Promise.all([loadFont(p[1]),loadFont(p[2])]);renderW()};g.appendChild(b)}box.appendChild(g)}
+ else if(wStep===2){$("wTitle").textContent="Stilul brandului";box.appendChild(el("p",{class:"hint"},"Alege imaginea care seamănă cel mai mult cu felul în care vrei să arate afacerea ta."+(site.fonts?" Păstrăm fonturile de pe site-ul tău.":"")));const g=el("div",{class:"stylegrid",role:"group","aria-label":"Stiluri"});const cvs=[];
+  for(const[k,v]of Object.entries(STYLES)){const b=el("button",{type:"button","aria-pressed":String(brand.style===k)});const c=el("canvas",{"aria-hidden":"true"});b.append(c,el("b",{},v.n),el("span",{},v.d));b.onclick=()=>chooseStyle(k);g.appendChild(b);cvs.push([c,k]);drawStyle(c,k)}box.appendChild(g);
+  Promise.all(Object.values(STYLES).flatMap(v=>v.fonts.map(loadFont))).then(()=>{if(wStep===2)for(const[c,k]of cvs)drawStyle(c,k)})}
+ else if(wStep===3){$("wTitle").textContent="Stilul literelor";box.appendChild(el("p",{class:"hint"},"Am ales deja fonturile potrivite stilului. Le poți schimba dacă vrei."));const g=el("div",{class:"fpair"});
+  const pairs=site.pair&&!PAIRS.some(p=>p[1]===site.pair[1]&&p[2]===site.pair[2])?[site.pair].concat(PAIRS):PAIRS;
+  for(const p of pairs){loadFont(p[1]);loadFont(p[2]);const b=el("button",{type:"button","aria-pressed":String(brand.fTitle===p[1]&&brand.fBody===p[2])});b.appendChild(el("em",{},p[0]));const t=el("b",{},brand.name||"Numele afacerii");t.style.fontFamily='"'+p[1]+'", sans-serif';t.style.fontWeight=String(tw(p[1]));const s2=el("span",{},brand.tagline||"Așa arată textul obișnuit.");s2.style.fontFamily='"'+p[2]+'", sans-serif';b.append(t,s2);b.onclick=async()=>{brand.fTitle=p[1];brand.fBody=p[2];saveBrand();await Promise.all([loadFont(p[1]),loadFont(p[2])]);renderW()};g.appendChild(b)}box.appendChild(g)}
  else{$("wTitle").textContent="Contact și ton";box.appendChild(el("p",{class:"hint"},"Apar pe cărțile de vizită, pe flyere și pe ultima pagină a prezentărilor. Lasă gol ce nu vrei să apară."));const two=el("div",{class:"two"});const a=el("div"),b2=el("div");two.append(a,b2);box.appendChild(two);wField(a,"wPhone","Telefon","phone","ex.: 0722 123 456");wField(b2,"wEmail","Email","email","ex.: salut@afacerea.ro");wField(box,"wAddr","Oraș sau adresă","addr","ex.: Constanța");
   box.appendChild(el("label",{},"Cum vorbești cu clienții?"));const tn=el("div",{class:"tones"});for(const t of TONES){const b=el("button",{type:"button","aria-pressed":String(brand.tone===t)},t);b.onclick=()=>{brand.tone=t;saveBrand();renderW()};tn.appendChild(b)}box.appendChild(tn)}
  wPrev()}
-function startWizard(fresh){if(fresh){const keep={logo:""};brand=Object.assign(JSON.parse(JSON.stringify(DEF)),{name:"",tagline:"",web:"",phone:"",email:"",addr:"",tone:""},keep);logoImg=null;saveBrand()}wStep=0;renderW()}
-$("wNext").onclick=async()=>{if(wStep===0&&!String(brand.name||"").trim()){$("wMsg").textContent="Scrie numele afacerii ca să continuăm.";return}if(wStep<3){wStep++;renderW();return}
+function startWizard(fresh){if(fresh){brand=Object.assign(JSON.parse(JSON.stringify(DEF)),{name:"",tagline:"",web:"",phone:"",email:"",addr:"",tone:"",logo:"",style:""},NEUTRU);logoImg=null;Object.assign(site,{u:"",fonts:false,pair:null,msg:""});saveBrand()}wStep=0;renderW()}
+$("wNext").onclick=async()=>{if(wStep===0&&!String(brand.name||"").trim()){$("wMsg").textContent="Scrie numele afacerii ca să continuăm.";return}
+ if(wStep===0){const w=String(brand.web||"").trim();if(!w)site.msg="";else if(w!==site.u){site.u=w;$("wNext").disabled=true;$("wMsg").textContent="Mă uit pe site-ul tău…";try{site.msg=await applySite(await readSite(w))}finally{$("wNext").disabled=false}}}
+ if(wStep===2&&!STYLES[brand.style]){$("wMsg").textContent="Alege stilul care ți se potrivește.";return}
+ if(wStep<WN-1){wStep++;renderW();if(wStep===1&&site.msg)$("wMsg").textContent=site.msg;return}
  try{localStorage.setItem("atelier-setup","1")}catch(e){}saveBrand();await initBrandUI();cur=newDoc("postare","anunt");makeVariants(false);location.hash="creeaza";msg("Gata! Brandul tău e pregătit. Alege ce vrei să faci.")};
 $("wBack").onclick=()=>{if(wStep>0){wStep--;renderW()}};
 $("wSkip").onclick=async()=>{brand=JSON.parse(JSON.stringify(DEF));saveBrand();try{localStorage.setItem("atelier-setup","1")}catch(e){}await initBrandUI();cur=newDoc("postare","anunt");makeVariants(false);location.hash="creeaza"};
@@ -797,17 +889,18 @@ $("bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=
  let n=0,nw=0;for(const o0 of d.materials||[]){if(tooNew(o0)){if(validMat(o0)){await DB.put(o0);nw++}continue}const o=upMat(o0);if(validMat(o)){await DB.put(o);n++}}await initBrandUI();buildLib();$("bkMsg").textContent="Am încărcat brandul și "+(n+nw)+" materiale."+(nw===1?" Unul dintre ele e dintr-o versiune mai nouă: reîncarcă pagina ca să-l poți deschide.":nw?" "+nw+" dintre ele sunt dintr-o versiune mai nouă: reîncarcă pagina ca să le poți deschide.":"")}catch(err){$("bkMsg").textContent="Fișierul nu pare un backup al Atelierului."}e.target.value=""};
 
 /* brand page */
-const BIND=[["bName","name"],["cPrimary","primary"],["cDark","dark"],["cAccent","accent"],["cLight","light"],["fTitle","fTitle"],["fBody","fBody"],["bTone","tone"],["rRound","round"],["rDeco","deco"],["bPhone","phone"],["bEmail","email"],["bWeb","web"],["bAddr","addr"],["bTag","tagline"]];
+const BIND=[["bName","name"],["cPrimary","primary"],["cDark","dark"],["cAccent","accent"],["cLight","light"],["fTitle","fTitle"],["fBody","fBody"],["bTone","tone"],["rStyle","style"],["rRound","round"],["rDeco","deco"],["bPhone","phone"],["bEmail","email"],["bWeb","web"],["bAddr","addr"],["bTag","tagline"]];
 $("fTitle").innerHTML=$("fBody").innerHTML=FONTS.map(f=>"<option>"+f[0]+"</option>").join("");
+$("rStyle").innerHTML=Object.entries(STYLES).map(([k,v])=>'<option value="'+k+'">'+v.n+" · "+v.d.toLowerCase()+"</option>").join("");
 $("bgRules").innerHTML=Object.entries(BGS).map(([k,n])=>'<label><input type="checkbox" value="'+k+'">'+n+"</label>").join("");
-for(const[id,k]of BIND)$(id).addEventListener("input",async()=>{brand[k]=$(id).value;saveBrand();if(k==="fTitle"||k==="fBody")await loadFont(brand[k]);schedule()});
+for(const[id,k]of BIND)$(id).addEventListener("input",async()=>{brand[k]=$(id).tagName==="INPUT"&&$(id).type==="text"?fixIn($(id)):$(id).value;saveBrand();if(k==="fTitle"||k==="fBody")await loadFont(brand[k]);schedule()});
 $("bgRules").addEventListener("change",()=>{const v=[...$("bgRules").querySelectorAll("input:checked")].map(i=>i.value);if(!v.length){$("bgRules").querySelector("input").checked=true;v.push("principal")}brand.bgs=v;saveBrand();makeVariants(false);buildVars();schedule()});
 async function setLogo(src){brand.logo=src||"";saveBrand();logoImg=await loadImg(brand.logo);$("logoPrev").hidden=$("logoDel").hidden=!logoImg;if(logoImg)$("logoPrev").src=brand.logo;schedule()}
 $("logoIn").onchange=async e=>{const f=e.target.files[0];if(f)setLogo(f.type==="image/svg+xml"?await readFile(f):await shrink(f,1600,.95))};
 $("logoDel").onclick=()=>{$("logoIn").value="";setLogo("")};
 $("bReset").onclick=async()=>{if(!$("bReset").dataset.sure){$("bReset").dataset.sure="1";$("bReset").textContent="Sigur? Apasă iar";return}delete $("bReset").dataset.sure;$("bReset").textContent="Revino la brandul de exemplu";brand=JSON.parse(JSON.stringify(DEF));saveBrand();await initBrandUI()};
 $("bNew").onclick=()=>{const b=$("bNew");if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Sigur? Apasă iar";return}delete b.dataset.sure;b.textContent="Vezi aplicația ca un utilizator nou";try{localStorage.removeItem("atelier-setup");localStorage.removeItem("atelier-brand")}catch(e){}location.hash="start"};
-async function initBrandUI(){for(const[id,k]of BIND)$(id).value=brand[k]==null?"":brand[k];for(const i of $("bgRules").querySelectorAll("input"))i.checked=brand.bgs.includes(i.value);await Promise.all([loadFont(brand.fTitle),loadFont(brand.fBody)]);await setLogo(brand.logo)}
+async function initBrandUI(){ensureFont(brand.fTitle);ensureFont(brand.fBody);for(const[id,k]of BIND)$(id).value=brand[k]==null?"":brand[k];for(const i of $("bgRules").querySelectorAll("input"))i.checked=brand.bgs.includes(i.value);await Promise.all([loadFont(brand.fTitle),loadFont(brand.fBody)]);await setLogo(brand.logo)}
 
 
 /* Ai nevoie de mai mult? (serviciile Mariei) */
@@ -833,6 +926,10 @@ function svSend(how){const r=svText();if(!r.need.length&&!$("svAbout").value.tri
  const url=how==="wa"?"https://wa.me/"+SV.wa+"?text="+encodeURIComponent(r.txt):"mailto:"+SV.mail+"?subject="+encodeURIComponent("Cerere de ofertă din Atelierul de brand")+"&body="+encodeURIComponent(r.txt);
  if(how==="wa"){const a=el("a",{href:url,target:"_blank",rel:"noopener"});document.body.appendChild(a);a.click();a.remove()}else location.href=url;
  $("svMsg").textContent=how==="wa"?"Am deschis WhatsApp. Verifică mesajul și apasă trimite.":"Am deschis emailul. Verifică mesajul și apasă trimite."}
+
+/* tema aplicației: deschisă (implicit) sau închisă; materialele nu se schimbă */
+function themeBtn(){const d=document.documentElement.dataset.theme==="dark";$("theme").textContent=d?"☀ Luminos":"☾ Întunecat";$("theme").setAttribute("aria-label",d?"Treci la tema luminoasă":"Treci la tema întunecată")}
+$("theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("atelier-tema",t)}catch(e){}themeBtn()};themeBtn();
 
 /* routing */
 function route(){const p=(location.hash||"#creeaza").slice(1);const page=["start","creeaza","materiale","brand","servicii"].includes(p)?p:"creeaza";for(const s of["start","creeaza","materiale","brand","servicii"])$("p-"+s).hidden=s!==page;if(page==="start"){startWizard(!wasSetup());}for(const a of document.querySelectorAll("nav a"))a.setAttribute("aria-current",a.dataset.p===page?"page":"false");if(page==="materiale")buildLib();if(page==="brand")drawBrandPrev();if(page==="servicii")buildServicii();if(page==="creeaza"){buildAll()}}

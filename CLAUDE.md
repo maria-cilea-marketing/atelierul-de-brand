@@ -9,7 +9,7 @@ Proprietar: Maria Cîlea, Digital Insight SRL (marketer). Răspunde-i în român
 - Totul trebuie să fie evident fără explicații: pași numerotați, butoane mari, texte scurte, fără jargon.
 
 ## Decizii luate (nu le schimba fără să întrebi)
-- **Model de vânzare: plată unică, fără AI live în aplicație** (modelul Planstead: planstead.app). AI-ul ar însemna costuri la fiecare folosire. În locul lui: câmpuri ghidate, idei de titluri, butonul „Surprinde-mă” (combinații după regulile brandului) și „Cere-i lui ChatGPT” (copiază un prompt, omul lipește răspunsul înapoi și câmpurile se completează singure).
+- **Model de vânzare: plată unică, fără AI live în aplicație** (modelul Planstead: planstead.app). AI-ul ar însemna costuri la fiecare folosire. În locul lui: câmpuri ghidate, idei de titluri, butonul „Alte variante” (combinații după regulile brandului) și „Cere-i lui ChatGPT” (copiază un prompt, omul lipește răspunsul înapoi și câmpurile se completează singure).
 - **Fără conturi și fără datele clienților pe serverul Mariei.** Brandul stă în `localStorage`, materialele în IndexedDB, cu backup descărcabil (JSON). Pentru lucrul pe mai multe dispozitive: salvare opțională în Google Drive-ul omului (decis pe 2 decembrie 2026).
 - **Găzduire:** cod pe GitHub (depozit privat), publicat pe Cloudflare Pages, pe un subdomeniu separat de site-ul WordPress al Mariei. Aplicația nu se dă la descărcat, ca toți clienții să primească automat actualizările.
 - **Demo limitat** pe pagina de vânzare (același cod, codul de acces deblochează tot): previzualizare completă cu brandul omului; se descarcă doar postări, cu filigran și la rezoluție mică; fără print, PowerPoint și salvare.
@@ -24,7 +24,7 @@ Proprietar: Maria Cîlea, Digital Insight SRL (marketer). Răspunde-i în român
 - **Doar conținut real**: exemplele sunt marcate ca exemple. Nu inventa testimoniale, cifre sau rezultate.
 
 ## Cum e construită
-- Un singur fișier: `index.html` (HTML, CSS și JS în același fișier, fără build).
+- Un singur fișier: `index.html` (HTML, CSS și JS în același fișier, fără build). Singura excepție: `functions/api/site.js`, o funcție Cloudflare Pages care citește site-ul omului la configurare (culori, fonturi, logo, telefon, email) și nu păstrează nimic. Deschisă local (dublu-click), aplicația nu o poate folosi și omul alege singur culorile.
 - Materialele se desenează pe `<canvas>` la dimensiunea reală de export. Funcția centrală e `draw(canvas, pagina, format, {scale, guides, collect})`.
 - Modelul de date:
   - `KINDS`: ce face omul (postare, poză de profil, copertă, carusel, prezentare, flyer, broșură, carte de vizită), cu formatele și tipurile de pagini permise.
@@ -35,6 +35,9 @@ Proprietar: Maria Cîlea, Digital Insight SRL (marketer). Răspunde-i în român
 - Poza de profil (`avatar`): totul stă în cercul din mijloc, pentru că rețelele taie colțurile. În previzualizare, colțurile apar întunecate.
 - Coperta YouTube (`yt`, 2560 × 1440) se desenează prin `drawBand`: designul e pe banda vizibilă pe calculator (`ytb`, 2560 × 423), cu textul și logo-ul în zona sigură din mijloc (1235 × 338, prin `sx` și `mr`). Sus și jos, fundalul continuă (se vede doar pe televizor). `COVX` face ca poza din bandă să se potrivească cu poza din toată imaginea.
 - Culorile brandului: principală, închisă, accent, deschisă. `inkOn()` și `hiOn()` aleg automat culori lizibile.
+- **Stilul brandului** (`STYLES`, `brand.style`): elegant, jucăuș, îndrăzneț, natural, minimalist, clasic. Stilul schimbă fonturile propuse, colțurile, decorurile (`rings`, `dots`), eticheta (plină sau text cu majuscule, `sT`) și butonul (plin, contur sau text subliniat, `sC`). „Îndrăzneț” e aspectul de dinainte de stiluri; brandurile vechi primesc „îndrăzneț” la conversie (`BRAND_UP[2]`), ca materialele lor să arate la fel.
+- **Regulile de design** (pagina Notion „REGULI DESIGN PER LIVRABIL”) stau în `rulesFor(fmt, pt)` și se aplică automat prin `T()`, `B()`, `Pl()`, `C()` și `logo()`: mărimi minime și maxime de text pe fiecare format, margini la prezentare (110/80 px), 250 px liberi sus și jos la story, text departe de margini la Facebook, fără buton pe coperta YouTube. Diacriticele cu sedilă devin cu virgulă (`fixRo`), iar titlurile pierd punctul de la final (`cleanF`).
+- Tema aplicației: deschisă implicit, cu butonul „Întunecat / Luminos” din meniu (`localStorage` `atelier-tema`). Materialele nu se schimbă cu tema.
 - Exporturi: PNG; ZIP (JSZip); PDF (jsPDF); PowerPoint editabil (PptxGenJS: imaginea de fundal desenată fără text, plus casete de text editabile, prin modul `collect` din `draw`). Bibliotecile se încarcă de pe jsDelivr, cu sursă de rezervă.
 - **Versiuni și conversie** (regulile din Notion, „REGULI PENTRU ACTUALIZARE PRODUS”):
   - Fiecare material salvat are `v` (acum `MAT_V`), iar brandul are `v` (acum `BRAND_V`). Materialele și brandurile fără `v` sunt versiunea 0.
@@ -42,7 +45,7 @@ Proprietar: Maria Cîlea, Digital Insight SRL (marketer). Răspunde-i în român
   - La deschidere, `migrateAll()` convertește materialele o singură dată și păstrează originalul în depozitul IndexedDB `arhiva` (cheie `id@vN`). Backup-urile încărcate trec și ele prin conversie.
   - Un material cu `v` mai mare decât aplicația (aplicație veche din cache) nu se convertește și nu se deschide: omul e rugat să reîncarce pagina, ca să nu fie suprascris.
   - O așezare care nu mai e bună nu se șterge din `draw`: se scoate doar din lista `L` a tipului de pagină, ca materialele vechi să se deschidă în continuare.
-- Configurarea ghidată (`#start`) apare la prima deschidere și scoate culorile din logo (`paletteFrom`).
+- Configurarea ghidată (`#start`, 5 pași: nume și site, logo și culori, stilul, fonturile, contact și ton) apare la prima deschidere. Pornește cu culori neutre (`NEUTRU`), ia ce poate de pe site (`readSite`, `applySite`) și scoate culorile din logo (`paletteFrom`, `rolesFrom`). Stilurile se aleg după imagini desenate cu culorile și numele omului.
 - Pagina „Ai nevoie de mai mult?” (`#servicii`, `buildServicii`, `svText`, `svSend`): serviciile Mariei, fără prețuri, cu „Cere ofertă”. Formularul compune un mesaj (nevoi, nume, email, afacere, site, culori, fonturi din brand) și îl deschide în WhatsApp (0731722250) sau pe email. Numele și emailul omului se țin în `localStorage` `atelier-contact`. Pozele (6 exemple reale din portofoliu, marcate ca exemple, și poza Mariei) stau ca JPEG în blocul JSON `#svMedia`, la sfârșitul fișierului. Semnătura: „Maria Cîlea @ Digital Insight SRL”.
 - Codul care cere `window.claude` (salvarea fișierelor în claude.ai) e opțional. În afara claude.ai, descărcarea merge normal din browser.
 
