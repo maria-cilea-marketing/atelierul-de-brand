@@ -299,7 +299,20 @@ const KINDS={
  carte:{n:"Carte de vizită",d:"Față și verso",g:"Print",fm:["cv"],multi:1,fixed:1,pts:["fata","verso"],start:["fata","verso"]}};
 const DEF={name:"Digital Insight",primary:"#6E0381",dark:"#42175B",accent:"#C6FF00",light:"#FFFFFF",fTitle:"Inter",fBody:"Inter",tone:"cald, direct, fără jargon",tagline:"Marketing pentru afaceri mici",logo:"",bgs:["principal","inchis","deschis","accent"],round:"rotund",deco:"ambele",phone:"0700 000 000",email:"contact@exemplu.ro",web:"digitact.studio",addr:"Mangalia"};
 let brand=JSON.parse(JSON.stringify(DEF));
-try{const s=JSON.parse(localStorage.getItem("atelier-brand")||"null");if(s&&typeof s==="object")brand=Object.assign(brand,s)}catch(e){}
+/* versiuni: brandul și fiecare material salvat au câmpul v (numărul structurii).
+   Când se schimbă felul în care se salvează, crește *_V și se adaugă un pas nou în *_UP.
+   Pașii vechi nu se șterg niciodată: un material de acum un an trece prin toți, pe rând. */
+const MAT_V=1,BRAND_V=1;
+const MAT_UP={
+ 1:o=>o /* v0 → v1: materialele de dinainte de numerotare au deja structura de azi, doar primesc numărul */
+};
+const BRAND_UP={
+ 1:b=>b /* v0 → v1: la fel */
+};
+function upgrade(o,V,UP){if(!o||typeof o!=="object")return o;let v=Number.isInteger(o.v)?o.v:0;if(v>=V)return o;o=JSON.parse(JSON.stringify(o));while(v<V){v++;o=UP[v](o)||o;o.v=v}return o}
+const upMat=o=>upgrade(o,MAT_V,MAT_UP),upBrand=b=>upgrade(b,BRAND_V,BRAND_UP);
+const tooNew=o=>!!o&&Number.isInteger(o.v)&&o.v>MAT_V;
+try{const s=upBrand(JSON.parse(localStorage.getItem("atelier-brand")||"null"));if(s&&typeof s==="object")brand=Object.assign(brand,s)}catch(e){}
 const newPage=(pt,i)=>({pt,f:Object.assign({},PT[pt].ex,pt==="fata"&&brand.tagline?{tagline:brand.tagline}:{}),photo:"",layout:PT[pt].L[0],bg:["principal","inchis","deschis","accent"][(i||0)%2===1&&pt!=="fata"?2:0]});
 function newDoc(kind,pt){const K=KINDS[kind];const pages=K.multi?K.start.map((p,i)=>newPage(p,i)):[newPage(pt&&K.pts.includes(pt)?pt:K.pts[0])];return{id:null,kind,fmt:K.fm[0],pages,sel:0}}
 let cur=newDoc("postare","anunt");
@@ -307,10 +320,12 @@ let variants=[],logoImg=null,downloads=null,seed=7;
 const P=()=>cur.pages[cur.sel];
 
 /* storage */
-function saveBrand(){try{localStorage.setItem("atelier-brand",JSON.stringify(brand))}catch(e){try{localStorage.setItem("atelier-brand",JSON.stringify(Object.assign({},brand,{logo:""})))}catch(e2){}}}
+function saveBrand(){brand.v=BRAND_V;try{localStorage.setItem("atelier-brand",JSON.stringify(brand))}catch(e){try{localStorage.setItem("atelier-brand",JSON.stringify(Object.assign({},brand,{logo:""})))}catch(e2){}}}
 const DB={mem:[],db:null,
- open(){return new Promise(ok=>{try{const r=indexedDB.open("atelier",2);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("mat"))r.result.createObjectStore("mat",{keyPath:"id"})};r.onsuccess=()=>{DB.db=r.result;ok()};r.onerror=()=>ok()}catch(e){ok()}})},
- tx(m){return DB.db.transaction("mat",m).objectStore("mat")},
+ open(){return new Promise(ok=>{try{const r=indexedDB.open("atelier",3);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("mat"))d.createObjectStore("mat",{keyPath:"id"});if(!d.objectStoreNames.contains("arhiva"))d.createObjectStore("arhiva",{keyPath:"k"})};r.onsuccess=()=>{DB.db=r.result;ok()};r.onerror=()=>ok();r.onblocked=()=>ok()}catch(e){ok()}})},
+ tx(m,st){return DB.db.transaction(st||"mat",m).objectStore(st||"mat")},
+ /* copie a materialului exact cum era înainte de conversie; nu se șterge automat */
+ keep(o){if(!DB.db)return Promise.resolve();return new Promise(ok=>{const r=DB.tx("readwrite","arhiva").put({k:o.id+"@v"+(Number.isInteger(o.v)?o.v:0),at:Date.now(),o});r.onsuccess=()=>ok();r.onerror=()=>ok()})},
  all(){if(!DB.db)return Promise.resolve(DB.mem.slice());return new Promise(ok=>{const r=DB.tx("readonly").getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])})},
  put(o){if(!DB.db){DB.mem=DB.mem.filter(x=>x.id!==o.id);DB.mem.push(o);return Promise.resolve()}return new Promise(ok=>{const r=DB.tx("readwrite").put(o);r.onsuccess=()=>ok();r.onerror=()=>ok()})},
  del(id){if(!DB.db){DB.mem=DB.mem.filter(x=>x.id!==id);return Promise.resolve()}return new Promise(ok=>{const r=DB.tx("readwrite").delete(id);r.onsuccess=()=>ok();r.onerror=()=>ok()})}};
@@ -616,20 +631,20 @@ $("wSkip").onclick=async()=>{brand=JSON.parse(JSON.stringify(DEF));saveBrand();t
 
 /* library */
 function thumb(){const c=document.createElement("canvas");draw(c,cur.pages[0],cur.fmt,{scale:scaleFor(cur.fmt,360)});return c.toDataURL("image/jpeg",.82)}
-$("saveLib").onclick=async()=>{const o={id:cur.id||("m"+Date.now()),kind:cur.kind,fmt:cur.fmt,pages:JSON.parse(JSON.stringify(cur.pages)),thumb:thumb(),at:Date.now()};cur.id=o.id;await DB.put(o);msg("Salvat în Materialele mele.")};
+$("saveLib").onclick=async()=>{const o={v:MAT_V,id:cur.id||("m"+Date.now()),kind:cur.kind,fmt:cur.fmt,pages:JSON.parse(JSON.stringify(cur.pages)),thumb:thumb(),at:Date.now()};cur.id=o.id;await DB.put(o);msg("Salvat în Materialele mele.")};
 const validMat=o=>o&&typeof o.id==="string"&&KINDS[o.kind]&&FMTS[o.fmt]&&Array.isArray(o.pages)&&o.pages.length&&o.pages.every(p=>p&&PT[p.pt]&&typeof p.f==="object");
-async function buildLib(){const box=$("lib");box.innerHTML="";const all=(await DB.all()).filter(validMat).sort((a,b)=>b.at-a.at);
+async function buildLib(){const box=$("lib");box.innerHTML="";const all=(await DB.all()).map(o=>tooNew(o)?o:upMat(o)).filter(validMat).sort((a,b)=>b.at-a.at);
  if(!all.length){box.appendChild(el("div",{class:"empty"},"Încă n-ai salvat nimic. Creează un material și apasă „Salvează”."));return}
  for(const o of all){const it=el("div",{class:"item"}),th=el("div",{class:"th"}),im=el("img",{alt:""});if(/^data:image\//.test(o.thumb||""))im.src=o.thumb;th.appendChild(im);it.appendChild(th);
   const meta=el("div",{class:"meta"}),f0=o.pages[0].f;meta.appendChild(el("b",{},String(f0.title||f0.quote||f0.tagline||KINDS[o.kind].n).slice(0,60)));meta.appendChild(el("span",{},KINDS[o.kind].n+(o.pages.length>1?" · "+o.pages.length+" pagini":"")+" · "+new Date(o.at).toLocaleDateString("ro-RO")));it.appendChild(meta);
   const row=el("div",{class:"row"}),op=el("button",{type:"button",class:"small main"},"Deschide"),du=el("button",{type:"button",class:"small"},"Duplică"),de=el("button",{type:"button",class:"small"},"Șterge");
   op.onclick=()=>openMat(o,false);du.onclick=()=>openMat(o,true);de.onclick=async()=>{if(de.dataset.sure){await DB.del(o.id);buildLib()}else{de.dataset.sure="1";de.textContent="Sigur? Apasă iar"}};
   row.append(op,du,de);it.appendChild(row);box.appendChild(it)}}
-async function openMat(o,dup){cur={id:dup?null:o.id,kind:o.kind,fmt:o.fmt,pages:JSON.parse(JSON.stringify(o.pages)),sel:0};await Promise.all(cur.pages.map(p=>loadImg(p.photo)));makeVariants(false);location.hash="creeaza";buildAll();msg(dup?"Copie nouă. Modific-o și salveaz-o.":"")}
-$("bkOut").onclick=async()=>{const data={app:"atelierul-de-brand",v:3,brand,materials:await DB.all()};const r=await saveFile("backup-atelier-"+new Date().toISOString().slice(0,10)+".json",new Blob([JSON.stringify(data)],{type:"application/json"}));$("bkMsg").textContent=r==="ok"?"Backup descărcat.":r==="declined"?"Descărcare anulată.":"Nu s-a putut descărca aici."};
+async function openMat(o,dup){if(tooNew(o)){msg("Materialul a fost făcut cu o versiune mai nouă a aplicației. Reîncarcă pagina (Ctrl+F5) și încearcă din nou.");location.hash="creeaza";return}o=upMat(o);cur={id:dup?null:o.id,kind:o.kind,fmt:o.fmt,pages:JSON.parse(JSON.stringify(o.pages)),sel:0};await Promise.all(cur.pages.map(p=>loadImg(p.photo)));makeVariants(false);location.hash="creeaza";buildAll();msg(dup?"Copie nouă. Modific-o și salveaz-o.":"")}
+$("bkOut").onclick=async()=>{const data={app:"atelierul-de-brand",v:3,matV:MAT_V,brand,materials:await DB.all()};const r=await saveFile("backup-atelier-"+new Date().toISOString().slice(0,10)+".json",new Blob([JSON.stringify(data)],{type:"application/json"}));$("bkMsg").textContent=r==="ok"?"Backup descărcat.":r==="declined"?"Descărcare anulată.":"Nu s-a putut descărca aici."};
 $("bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||d.app!=="atelierul-de-brand")throw 0;
- if(d.brand&&typeof d.brand==="object"){for(const k of Object.keys(DEF))if(d.brand[k]!=null&&typeof d.brand[k]===typeof DEF[k])brand[k]=d.brand[k];saveBrand()}
- let n=0;for(const o of d.materials||[]){if(validMat(o)){await DB.put(o);n++}}await initBrandUI();buildLib();$("bkMsg").textContent="Am încărcat brandul și "+n+" materiale."}catch(err){$("bkMsg").textContent="Fișierul nu pare un backup al Atelierului."}e.target.value=""};
+ if(d.brand&&typeof d.brand==="object"){d.brand=upBrand(d.brand);for(const k of Object.keys(DEF))if(d.brand[k]!=null&&typeof d.brand[k]===typeof DEF[k])brand[k]=d.brand[k];saveBrand()}
+ let n=0,nw=0;for(const o0 of d.materials||[]){if(tooNew(o0)){if(validMat(o0)){await DB.put(o0);nw++}continue}const o=upMat(o0);if(validMat(o)){await DB.put(o);n++}}await initBrandUI();buildLib();$("bkMsg").textContent="Am încărcat brandul și "+(n+nw)+" materiale."+(nw===1?" Unul dintre ele e dintr-o versiune mai nouă: reîncarcă pagina ca să-l poți deschide.":nw?" "+nw+" dintre ele sunt dintr-o versiune mai nouă: reîncarcă pagina ca să le poți deschide.":"")}catch(err){$("bkMsg").textContent="Fișierul nu pare un backup al Atelierului."}e.target.value=""};
 
 /* brand page */
 const BIND=[["bName","name"],["cPrimary","primary"],["cDark","dark"],["cAccent","accent"],["cLight","light"],["fTitle","fTitle"],["fBody","fBody"],["bTone","tone"],["rRound","round"],["rDeco","deco"],["bPhone","phone"],["bEmail","email"],["bWeb","web"],["bAddr","addr"],["bTag","tagline"]];
@@ -653,7 +668,9 @@ function wasSetup(){try{return !!localStorage.getItem("atelier-setup")}catch(e){
 let firstRun=false;try{firstRun=!localStorage.getItem("atelier-setup")&&!localStorage.getItem("atelier-brand")}catch(e){firstRun=true}
 if(firstRun&&!location.hash)history.replaceState(null,"","#start");
 makeVariants(false);buildAll();route();
-(async()=>{await DB.open();await initBrandUI();renderAll();wPrev();if(window.claude&&window.claude.use){downloads=await window.claude.use("downloads")}})();
+/* la deschidere: materialele vechi se convertesc o singură dată, după ce se păstrează o copie în „arhiva” */
+async function migrateAll(){for(const o of await DB.all()){if(!o||typeof o.id!=="string"||tooNew(o)||o.v===MAT_V)continue;try{const n=upMat(o);await DB.keep(o);await DB.put(n)}catch(e){}}}
+(async()=>{await DB.open();await migrateAll();if(!$("p-materiale").hidden)buildLib();await initBrandUI();renderAll();wPrev();if(window.claude&&window.claude.use){downloads=await window.claude.use("downloads")}})();
 }
 </script>
 </body>

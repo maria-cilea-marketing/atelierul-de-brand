@@ -14,6 +14,11 @@ Proprietar: Maria Cîlea, Digital Insight SRL (marketer). Răspunde-i în român
 - **Găzduire:** cod pe GitHub (depozit privat), publicat pe Cloudflare Pages, pe un subdomeniu separat de site-ul WordPress al Mariei. Aplicația nu se dă la descărcat, ca toți clienții să primească automat actualizările.
 - **Demo limitat** pe pagina de vânzare (același cod, codul de acces deblochează tot): previzualizare completă cu brandul omului; se descarcă doar postări, cu filigran și la rezoluție mică; fără print, PowerPoint și salvare.
 - **Actualizări fără pierderi:** materialele salvate au un număr de versiune; orice schimbare de structură vine cu conversie automată a materialelor vechi. Nu se șterg așezări sau câmpuri folosite de materiale existente.
+- **Aplicația se termină înainte de vânzare** (decis pe 2 decembrie 2026): fără listă de așteptare pe baza demo-ului. Demo-ul limitat se face la final, peste aplicația terminată. Ce intră la lansare: pagina Notion „ETAPE DE COMPLEXITATE ALE PRODUSULUI”.
+- **Complexitate mică:** fiecare funcție nouă e fie invizibilă (merge singură), fie un singur buton evident. Ce cere explicații nu intră la lansare.
+- **Editarea liberă se face prin PowerPoint:** orice material se poate descărca în PowerPoint editabil. Nu construim un editor în aplicație.
+- **Decuparea fundalului** rulează în browserul omului, gratuit. **Toată varietatea** (așezări, fonturi) intră în aplicație, fără pachete. **4 propuneri** pe fiecare material.
+- **Reguli de design pe fiecare tip de material**, aplicate automat (mărimi de text, câte cuvinte încap, margini), ca rezultatele să arate profesionist.
 - **Maria poate apărea în poze** (de exemplu pe pagina de vânzare), dar **nu în video**: fără tutoriale video cu ea. Înregistrările doar cu ecranul sunt în regulă.
 - **Doar conținut real**: exemplele sunt marcate ca exemple. Nu inventa testimoniale, cifre sau rezultate.
 
@@ -28,6 +33,12 @@ Proprietar: Maria Cîlea, Digital Insight SRL (marketer). Răspunde-i în român
 - Așezările (`layout`) sunt ramuri în `draw`: bloc, impartit, cadru, banda, oferta, eveniment, citat, lista, lista2, foto, fotosplit, text, text2, contact, cvfata, cvfata2, cvverso, cvverso2.
 - Culorile brandului: principală, închisă, accent, deschisă. `inkOn()` și `hiOn()` aleg automat culori lizibile.
 - Exporturi: PNG; ZIP (JSZip); PDF (jsPDF); PowerPoint editabil (PptxGenJS: imaginea de fundal desenată fără text, plus casete de text editabile, prin modul `collect` din `draw`). Bibliotecile se încarcă de pe jsDelivr, cu sursă de rezervă.
+- **Versiuni și conversie** (regulile din Notion, „REGULI PENTRU ACTUALIZARE PRODUS”):
+  - Fiecare material salvat are `v` (acum `MAT_V`), iar brandul are `v` (acum `BRAND_V`). Materialele și brandurile fără `v` sunt versiunea 0.
+  - Când se schimbă structura: crești `MAT_V` (sau `BRAND_V`) și adaugi un pas nou în `MAT_UP` (sau `BRAND_UP`), care primește obiectul vechi și îl întoarce în forma nouă. Pașii vechi nu se șterg niciodată.
+  - La deschidere, `migrateAll()` convertește materialele o singură dată și păstrează originalul în depozitul IndexedDB `arhiva` (cheie `id@vN`). Backup-urile încărcate trec și ele prin conversie.
+  - Un material cu `v` mai mare decât aplicația (aplicație veche din cache) nu se convertește și nu se deschide: omul e rugat să reîncarce pagina, ca să nu fie suprascris.
+  - O așezare care nu mai e bună nu se șterge din `draw`: se scoate doar din lista `L` a tipului de pagină, ca materialele vechi să se deschidă în continuare.
 - Configurarea ghidată (`#start`) apare la prima deschidere și scoate culorile din logo (`paletteFrom`).
 - Codul care cere `window.claude` (salvarea fișierelor în claude.ai) e opțional. În afara claude.ai, descărcarea merge normal din browser.
 
@@ -37,15 +48,12 @@ Proprietar: Maria Cîlea, Digital Insight SRL (marketer). Răspunde-i în român
 - Pentru print, textul și elementele importante stau în interiorul liniei de tăiere, cu marginea de siguranță.
 - Valorile venite de la utilizator nu se pun niciodată ca HTML: folosește `textContent`.
 
-## Ce urmează (în ordinea discutată)
-1. Pagina de vânzare cu demo și precomandă sau listă de așteptare, ca să vedem dacă oamenii plătesc.
-2. Produsul final: găzduire pe domeniul Mariei (de exemplu `atelier.mediaproducts.net`), plată unică cu cod de acces trimis pe email, login cu codul. Ce ține de conturile firmei, de bani și de partea fiscală (e-Factura, cod CAEN pentru software) le face Maria, cu contabila.
-3. Îmbunătățiri:
-   - citirea culorilor și fonturilor de pe site-ul omului (cere un server);
-   - PDF cu text vectorial și culori CMYK pentru tipografii offset;
-   - date de contact automate pe flyere;
-   - pliant împăturit în trei;
-   - elemente grafice editabile în PowerPoint.
+## Ce urmează
+Lista completă e în Notion, pe pagina „ETAPE DE COMPLEXITATE ALE PRODUSULUI”:
+1. Etapa A: tot ce e obligatoriu înainte de lansare (primul pas, numărul de versiune pe materiale, e gata din 2 decembrie 2026).
+2. Demo-ul limitat, peste aplicația terminată.
+3. Pagina de vânzare, găzduirea pe domeniul Mariei (de exemplu `atelier.mediaproducts.net`), plata unică și codul de acces trimis pe email. Ce ține de conturile firmei, de bani și de partea fiscală (e-Factura, cod CAEN pentru software) le face Maria, cu contabila.
+4. Etapele B și C, după lansare, în funcție de ce cer clienții.
 
 ## Cum testezi
 - Deschide `index.html` în browser (dublu-click). Merge fără server.
