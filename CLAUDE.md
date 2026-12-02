@@ -20,6 +20,7 @@ Proprietar: Maria Cîlea, Digital Insight SRL (marketer). Răspunde-i în român
 - **Decuparea fundalului** rulează în browserul omului, gratuit. **Toată varietatea** (așezări, fonturi) intră în aplicație, fără pachete. **4 propuneri** pe fiecare material.
 - **Reguli de design pe fiecare tip de material**, aplicate automat (mărimi de text, câte cuvinte încap, margini), ca rezultatele să arate profesionist.
 - **Maria poate apărea în poze** (de exemplu pe pagina de vânzare), dar **nu în video**: fără tutoriale video cu ea. Înregistrările doar cu ecranul sunt în regulă.
+- **Logo în două variante** (pentru fundal deschis și închis) rămâne în Etapa B. **Broșura**: PDF doar în ordinea paginilor 1-2-3-4, fără variantă pentru imprimanta de acasă, cu 4, 8 sau 12 pagini.
 - **Doar conținut real**: exemplele sunt marcate ca exemple. Nu inventa testimoniale, cifre sau rezultate.
 
 ## Cum e construită
@@ -42,6 +43,7 @@ Proprietar: Maria Cîlea, Digital Insight SRL (marketer). Răspunde-i în român
   - Un material cu `v` mai mare decât aplicația (aplicație veche din cache) nu se convertește și nu se deschide: omul e rugat să reîncarce pagina, ca să nu fie suprascris.
   - O așezare care nu mai e bună nu se șterge din `draw`: se scoate doar din lista `L` a tipului de pagină, ca materialele vechi să se deschidă în continuare.
 - Configurarea ghidată (`#start`) apare la prima deschidere și scoate culorile din logo (`paletteFrom`).
+- Pagina „Ai nevoie de mai mult?” (`#servicii`, `buildServicii`, `svText`, `svSend`): serviciile Mariei, fără prețuri, cu „Cere ofertă”. Formularul compune un mesaj (nevoi, nume, email, afacere, site, culori, fonturi din brand) și îl deschide în WhatsApp (0731722250) sau pe email. Numele și emailul omului se țin în `localStorage` `atelier-contact`. Pozele (6 exemple reale din portofoliu, marcate ca exemple, și poza Mariei) stau ca JPEG în blocul JSON `#svMedia`, la sfârșitul fișierului. Semnătura: „Maria Cîlea @ Digital Insight SRL”.
 - Codul care cere `window.claude` (salvarea fișierelor în claude.ai) e opțional. În afara claude.ai, descărcarea merge normal din browser.
 
 ## Reguli de lucru
