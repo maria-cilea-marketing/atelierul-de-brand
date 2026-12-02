@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelierul de brand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE everyday tool for non-technical owners: calm, plain Romanian, big targets
+   IDEA a print shop counter: brand handed over once, pick the piece, proofs come back ready to post or print
+   PICTURE the live proof at real export size, pages strip and three alternative proofs beside it
+   COLOUR white counter, near-black ink; the client's colours live only inside the proofs
+   TYPE Inter Tight headings, Inter text
+   LAYOUT laptop: steps left, sticky proof right; phone: what, format, proof, pages, fields */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141316);--ink:light-dark(#17151a,#f1eff3);--soft:light-dark(#66626c,#a8a3ae);--line:light-dark(#e4e1e7,#2f2c33);--panel:light-dark(#f6f5f7,#1c1a1f);--btn:light-dark(#17151a,#f1eff3);--btnink:light-dark(#ffffff,#17151a);--note:light-dark(#fff6d6,#2b2614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(26px,3.4vw,36px)}
+h2{font-size:22px}
+h3{font-size:16px;margin:0 0 8px}
+h4{font-size:13px;font-weight:600;color:var(--soft);margin:12px 0 6px}
+.demo{background:var(--note);font-size:14px;padding:8px max(4vw,16px);text-align:center}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:18px max(4vw,16px);border-bottom:1px solid var(--line)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--btn);color:var(--btnink)}
+.page{padding:24px max(4vw,16px) 56px;max-width:1440px;margin:0 auto}
+.page[hidden]{display:none}
+.hint{color:var(--soft);font-size:14px;margin:4px 0 0}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+input[type=text],select,textarea{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;min-height:72px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--ink) 45%,transparent);outline-offset:2px}
+button{font:600 15px/1 Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+button.small{min-height:36px;font-size:14px;padding:0 12px}
+button:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button[aria-pressed=true],.kinds button[aria-pressed=true],.types button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.kinds,.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kinds button,.types button{height:auto;min-height:60px;padding:10px 12px;text-align:left;line-height:1.25;display:block}
+.kinds button small,.types button small{display:block;font-weight:400;font-size:13px;color:var(--soft);margin-top:4px}
+.kinds button[aria-pressed=true] small,.types button[aria-pressed=true] small{color:inherit;opacity:.75}
+.make{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:start}
+.step{padding:18px 0;border-bottom:1px solid var(--line)}
+.step:first-child{padding-top:0}
+.ideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ideas button{min-height:32px;font-size:13px;font-weight:500;padding:0 10px;border-radius:999px;background:var(--panel)}
+.proof{position:sticky;top:16px}
+.big{background:var(--panel);border-radius:14px;padding:14px;display:grid;place-items:center}
+.big canvas{max-width:100%;max-height:58vh;width:auto;height:auto;display:block;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 6px;scroll-snap-type:x mandatory}
+.strip button{flex:none;height:auto;padding:4px;border-radius:8px;border:2px solid transparent;background:var(--panel);display:grid;justify-items:center;gap:2px;scroll-snap-align:start;font-size:12px;font-weight:600}
+.strip button[aria-pressed=true]{border-color:var(--ink)}
+.strip canvas{height:72px;width:auto;display:block;border-radius:3px}
+.pagectl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.pagectl select{width:auto;flex:1 1 160px}
+.vars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.vars button{height:auto;padding:6px;border-radius:10px;background:var(--panel);border:2px solid transparent;display:grid;place-items:center}
+.vars button[aria-pressed=true]{border-color:var(--ink)}
+.vars canvas{max-width:100%;max-height:130px;width:auto;height:auto;display:block;border-radius:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.actions{margin-top:14px}
+.msg{font-size:14px;color:var(--soft);min-height:21px;margin:8px 0 0}
+details.gpt{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--panel)}
+details.gpt summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+details.gpt ol{margin:0 0 8px;padding-left:20px;font-size:14px}
+.photo{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.photo img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.brandgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.colors div{display:flex;align-items:center;gap:10px;font-size:14px}
+.colors input{width:48px;height:48px;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--bg);flex:none;cursor:pointer}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px}
+.checks label{display:flex;gap:8px;align-items:center;font-weight:500;margin:0;min-height:44px}
+.checks input{width:20px;height:20px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:20px}
+.item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}
+.item .th{aspect-ratio:1;display:grid;place-items:center;background:var(--bg);padding:8px}
+.item img{max-width:100%;max-height:100%;display:block;border-radius:4px}
+.item div.meta{padding:10px 12px 0;font-size:14px}
+.item div.meta b{display:block}
+.item div.meta span{color:var(--soft);font-size:13px}
+.item .row{padding:10px 12px 12px;gap:6px}
+.empty{padding:40px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--soft);margin-top:20px}
+.backup{margin-top:32px;padding-top:20px;border-top:1px solid var(--line)}
+.wizgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:40px;max-width:1120px;margin:0 auto;align-items:start}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0 22px}
+.bar span{display:block;height:100%;background:var(--ink);transition:width .3s}
+.wnav{margin-top:24px}
+.linkbtn{border:0;background:none;text-decoration:underline;color:var(--soft);padding:0 6px}
+.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--btn);color:var(--btnink);font-weight:600;font-size:15px;text-decoration:none}
+.pal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pal button,.fpair button{height:auto;padding:10px 12px;text-align:left;line-height:1.3}
+.pal button[aria-pressed=true],.fpair button[aria-pressed=true],.tones button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.sw{display:flex;gap:4px;margin-bottom:6px}
+.sw i{width:22px;height:22px;border-radius:50%;display:block;border:1px solid var(--line)}
+.fpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fpair b{display:block;font-size:22px;line-height:1.15;margin:4px 0}
+.fpair span{display:block;font-size:14px;color:var(--soft)}
+.fpair em{font-style:normal;font-size:12px;color:var(--soft)}
+.tones{display:flex;flex-wrap:wrap;gap:8px}
+.wprev{position:sticky;top:16px;display:grid;gap:12px}
+.wprev canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.wprev .cvp{max-width:70%}
+@media(max-width:980px){.wizgrid{grid-template-columns:minmax(0,1fr)}.wprev{position:static;order:-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}.wprev .cvp{max-width:100%}}
+@media(max-width:520px){.pal,.fpair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){.make,.brandgrid{grid-template-columns:minmax(0,1fr)}.make .steps{display:contents}.st-kind{order:-3}.st-fmt{order:-2}.proof{position:static;order:-1}.kinds,.types{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="demo">Demo · Ce creezi se salvează doar în acest browser. Descarcă un backup din „Materialele mele”.</div>
+<header>
+  <h1>Atelierul de brand</h1>
+  <nav aria-label="Pagini">
+    <a href="#creeaza" data-p="creeaza">Creează</a>
+    <a href="#materiale" data-p="materiale">Materialele mele</a>
+    <a href="#brand" data-p="brand">Brandul meu</a>
+  </nav>
+</header>
+
+<section class="page" id="p-start" aria-label="Configurare" hidden>
+  <div class="wizgrid">
+    <div>
+      <h2 id="wTitle">Hai să-ți pregătim brandul</h2>
+      <p class="hint" id="wStep">Pasul 1 din 4</p>
+      <div class="bar"><span id="wBar" style="width:25%"></span></div>
+      <div id="wBody"></div>
+      <div class="row wnav"><button id="wBack">Înapoi</button><button class="main" id="wNext">Continuă</button><button class="linkbtn" id="wSkip">Sari peste, folosesc brandul de exemplu</button></div>
+      <p class="msg" id="wMsg"></p>
+    </div>
+    <div class="wprev" aria-label="Previzualizare brand">
+      <canvas id="wPost"></canvas>
+      <canvas id="wCard" class="cvp"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="p-creeaza" aria-label="Creează">
+  <div class="make">
+    <div class="steps">
+      <div class="step st-kind">
+        <h3>1. Ce faci azi?</h3>
+        <div id="kinds"></div>
+      </div>
+      <div class="step st-fmt" id="stFmt">
+        <h3>2. Ce dimensiune?</h3>
+        <div class="chips" id="fmts"></div>
+        <p class="hint" id="fmtHint"></p>
+      </div>
+      <div class="step st-txt">
+        <h3 id="txtH">3. Ce scrii pe el</h3>
+        <div id="ptypeBox"></div>
+        <p class="hint" id="typeHint"></p>
+        <div id="fields"></div>
+        <details class="gpt" id="gpt">
+          <summary>Nu știi ce să scrii? Cere-i lui ChatGPT</summary>
+          <ol>
+            <li>Scrie mai jos, în câteva cuvinte, despre ce e materialul.</li>
+            <li>Apasă „Copiază promptul”, deschide ChatGPT și lipește-l acolo.</li>
+            <li>Copiază răspunsul lui ChatGPT și lipește-l în căsuța de jos.</li>
+          </ol>
+          <label for="gAbout">Despre ce e?</label>
+          <input type="text" id="gAbout" placeholder="ex.: reducere de Crăciun la ședințele de coaching">
+          <div class="row" style="margin-top:10px"><button class="main small" id="gCopy">Copiază promptul</button><a href="https://chatgpt.com" target="_blank" rel="noopener">Deschide ChatGPT</a></div>
+          <p class="msg" id="gMsg"></p>
+          <label for="gPrompt">Promptul (îl poți copia și de aici)</label>
+          <textarea id="gPrompt" readonly style="min-height:110px;font-size:14px"></textarea>
+          <label for="gPaste">Lipește aici răspunsul lui ChatGPT</label>
+          <textarea id="gPaste" style="min-height:110px"></textarea>
+          <div class="row" style="margin:10px 0 16px"><button id="gFill">Completează câmpurile</button></div>
+        </details>
+      </div>
+    </div>
+    <div class="proof" aria-label="Previzualizare">
+      <div class="big"><canvas id="big" aria-label="Materialul tău"></canvas></div>
+      <p class="hint" id="guideNote" hidden>Linia punctată arată unde se taie hârtia. Nu apare în fișier.</p>
+      <div id="pagesBox" hidden>
+        <div class="strip" id="strip" role="group" aria-label="Pagini"></div>
+        <div class="pagectl">
+          <select id="addType" aria-label="Tipul paginii noi"></select>
+          <button class="small" id="addPage">Adaugă pagină</button>
+          <button class="small" id="movL" aria-label="Mută pagina mai în față">←</button>
+          <button class="small" id="movR" aria-label="Mută pagina mai în spate">→</button>
+          <button class="small" id="delPage">Șterge pagina</button>
+        </div>
+        <p class="hint" id="pagesHint"></p>
+      </div>
+      <div class="vars" id="vars" role="group" aria-label="Variante pentru pagina aleasă"></div>
+      <div class="row actions">
+        <button id="surprise">Surprinde-mă</button>
+        <button id="saveLib">Salvează</button>
+        <span id="dlBtns" class="row"></span>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="p-materiale" aria-label="Materialele mele" hidden>
+  <h2>Materialele mele</h2>
+  <p class="hint">Tot ce ai salvat. Deschide unul ca să-l modifici sau duplică-l ca să faci altul pornind de la el.</p>
+  <div class="lib" id="lib"></div>
+  <div class="backup">
+    <h3>Backup</h3>
+    <p class="hint">Materialele și brandul stau doar în acest browser. Descarcă din când în când un backup, ca să le poți muta pe alt calculator.</p>
+    <div class="row" style="margin-top:12px"><button id="bkOut">Descarcă backup</button><label class="row" style="margin:0;font-weight:600"><span>Încarcă backup</span><input type="file" id="bkIn" accept="application/json,.json"></label></div>
+    <p class="msg" id="bkMsg"></p>
+  </div>
+</section>
+
+<section class="page" id="p-brand" aria-label="Brandul meu" hidden>
+  <div class="brandgrid">
+    <div>
+      <h2>Brandul meu</h2>
+      <p class="hint">Completezi o singură dată. Toate materialele folosesc aceste reguli.</p>
+      <label for="bName">Numele afacerii</label>
+      <input type="text" id="bName">
+      <label>Culori</label>
+      <div class="colors">
+        <div><input type="color" id="cPrimary" aria-label="Culoarea principală">Principală</div>
+        <div><input type="color" id="cDark" aria-label="Culoarea închisă">Închisă</div>
+        <div><input type="color" id="cAccent" aria-label="Culoarea de accent">Accent</div>
+        <div><input type="color" id="cLight" aria-label="Culoarea deschisă">Deschisă</div>
+      </div>
+      <div class="two">
+        <div><label for="fTitle">Font pentru titluri</label><select id="fTitle"></select></div>
+        <div><label for="fBody">Font pentru text</label><select id="fBody"></select></div>
+      </div>
+      <label for="logoIn">Logo</label>
+      <div class="photo"><input type="file" id="logoIn" accept="image/png,image/jpeg,image/webp,image/svg+xml"><img id="logoPrev" alt="Logo" hidden><button class="small" id="logoDel" hidden>Șterge logo</button></div>
+      <p class="hint">Fără logo, folosim numele afacerii scris cu fontul de titluri. Pentru tipar, încarcă logo-ul la rezoluție mare.</p>
+      <label for="bTag">Ce faci, pe scurt</label>
+      <input type="text" id="bTag" placeholder="ex.: Marketing pentru afaceri mici">
+      <label for="bTone">Cum vorbește brandul</label>
+      <input type="text" id="bTone" placeholder="ex.: cald, direct, fără jargon">
+      <h3 style="margin-top:24px">Date de contact</h3>
+      <p class="hint">Apar pe cărțile de vizită, pe flyere și pe ultima pagină a prezentărilor. Cele de acum sunt date de exemplu.</p>
+      <div class="two">
+        <div><label for="bPhone">Telefon</label><input type="text" id="bPhone"></div>
+        <div><label for="bEmail">Email</label><input type="text" id="bEmail"></div>
+        <div><label for="bWeb">Site</label><input type="text" id="bWeb"></div>
+        <div><label for="bAddr">Adresă sau oraș</label><input type="text" id="bAddr"></div>
+      </div>
+      <h3 style="margin-top:24px">Regulile brandului</h3>
+      <label>Fundaluri pe care le folosești</label>
+      <div class="checks" id="bgRules"></div>
+      <div class="two">
+        <div><label for="rRound">Colțuri</label><select id="rRound"><option value="rotund">Rotunjite</option><option value="drept">Drepte</option></select></div>
+        <div><label for="rDeco">Elemente decorative</label><select id="rDeco"><option value="ambele">Cercuri și puncte</option><option value="cercuri">Doar cercuri</option><option value="puncte">Doar puncte</option><option value="fara">Fără</option></select></div>
+      </div>
+      <div class="row" style="margin-top:20px"><a class="btnlink" href="#start">Configurează pas cu pas</a><button id="bReset">Revino la brandul de exemplu</button></div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)"><button id="bNew">Vezi aplicația ca un utilizator nou</button><p class="hint">Șterge brandul salvat și pornește configurarea de la început. Materialele salvate rămân.</p></div>
+    </div>
+    <div>
+      <h3>Cum arată</h3>
+      <div class="big"><canvas id="bPrev" aria-label="Exemplu cu brandul tău"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const FONTS=[["Inter","400;600;800"],["Montserrat","400;600;800"],["Poppins","400;600;800"],["DM Sans","400;600;800"],["Manrope","400;600;800"],["Work Sans","400;600;800"],["Raleway","400;600;800"],["Nunito","400;600;800"],["Roboto","400;500;900"],["Open Sans","400;600;800"],["Archivo","400;600;800"],["Playfair Display","400;600;800"],["Lora","400;600;700"],["Merriweather","400;700;900"],["Libre Baskerville","400;700"]];
+const PX=mm=>Math.round(mm/25.4*300);
+const FMTS={post:{n:"Pătrat 1:1",W:1080,H:1080},story:{n:"Story 9:16",W:1080,H:1920},fb:{n:"Facebook",W:1640,H:624},li:{n:"LinkedIn",W:1584,H:396},car:{n:"Carusel 4:5",W:1080,H:1350},pres:{n:"16:9",W:1920,H:1080},
+ a5:{n:"A5 (148 × 210 mm)",mm:[148,210]},a4:{n:"A4 (210 × 297 mm)",mm:[210,297]},b5:{n:"A5 (148 × 210 mm)",mm:[148,210]},cv:{n:"90 × 50 mm",mm:[90,50]}};
+for(const f of Object.values(FMTS))if(f.mm){f.bleed=PX(3);f.W=PX(f.mm[0])+2*f.bleed;f.H=PX(f.mm[1])+2*f.bleed}else f.bleed=0;
+const BGS={principal:"Principală",inchis:"Închisă",deschis:"Deschisă",accent:"Accent"};
+const F={tag:{l:"Etichetă",ph:"ex.: Nou",p:"Etichetă",n:"max. 4 cuvinte"},title:{l:"Titlu",a:1,p:"Titlu",n:"max. 9 cuvinte"},text:{l:"Text scurt",a:1,p:"Text",n:"max. 16 cuvinte"},body:{l:"Textul paginii",a:1,p:"Text",n:"40–60 de cuvinte"},cta:{l:"Buton sau îndemn",ph:"ex.: Programează-te",p:"Buton",n:"max. 4 cuvinte"},big:{l:"Valoarea mare",ph:"ex.: -20% sau 149 lei",p:"Valoare",n:"exact cum l-am dat"},until:{l:"Valabil până la",ph:"ex.: 15 decembrie",p:"Valabil până la",n:"exact cum l-am dat"},date:{l:"Data",ph:"ex.: 12 decembrie",p:"Data",n:"exact cum am dat-o"},place:{l:"Ora și locul",ph:"ex.: 18:00 · Online",p:"Ora și locul",n:"exact cum le-am dat"},quote:{l:"Ce a spus clientul",a:1,p:"Citat",n:"cuvintele clientului, nu inventa"},author:{l:"Numele",p:"Nume",n:"exact cum l-am dat"},role:{l:"Cine este",ph:"ex.: clientă, cabinet de psihoterapie",p:"Cine este",n:"max. 6 cuvinte"},items:{l:"Punctele listei, câte unul pe rând (max. 5)",a:1,p:"Punct",n:"max. 8 cuvinte fiecare"},photo:{l:"Poza"},tagline:{l:"Ce faci, pe scurt",ph:"ex.: Marketing pentru afaceri mici",p:"Slogan",n:"max. 6 cuvinte"},person:{l:"Numele tău",p:"Nume",n:"exact cum l-am dat"},prole:{l:"Funcția",ph:"ex.: Fondatoare",p:"Funcție",n:"max. 4 cuvinte"}};
+const PT={
+ anunt:{n:"Anunț",d:"Noutate, lansare, programări",f:["tag","title","text","cta"],L:["bloc","impartit","cadru","banda"],ideas:["Avem o veste bună","Programările sunt deschise","Ce urmează la {b}","Nou la {b}"],ex:{tag:"Noutate",title:"Programările pentru ianuarie sunt deschise",text:"Alege ziua care ți se potrivește și rezervă-ți locul.",cta:"Programează-te"}},
+ oferta:{n:"Ofertă",d:"Reducere, preț, pachet",f:["big","title","text","until","cta"],L:["oferta","bloc","banda"],ideas:["Oferta lunii","Doar până la {until}","Pachetul de început","Reducere de sezon"],ex:{big:"-15%",title:"Oferta lunii pentru clienții noi",text:"Pentru comenzile plasate în decembrie.",until:"31 decembrie",cta:"Comandă acum"}},
+ eveniment:{n:"Eveniment",d:"Atelier, webinar, târg",f:["date","place","title","text","cta"],L:["eveniment","cadru","impartit"],ideas:["Te așteptăm la {b}","Înscrierile sunt deschise","Hai la atelier","Ne vedem online"],ex:{date:"15 ianuarie",place:"18:00 · Online",title:"Întâlnire gratuită cu clienții noștri",text:"O oră cu răspunsuri la întrebările voastre.",cta:"Înscrie-te"}},
+ citat:{n:"Citat",d:"Ce spune un client",f:["quote","author","role"],L:["citat","cadru","impartit"],ideas:[],ex:{quote:"Aici pui ce a spus clientul tău, cu cuvintele lui.",author:"Numele clientului",role:"Ce face clientul"}},
+ lista:{n:"Listă",d:"3–5 idei, pași, motive",f:["title","items","cta"],L:["lista","lista2"],ideas:["3 greșeli de evitat","Ce primești când lucrezi cu noi","Pașii până la prima comandă","5 întrebări înainte să alegi"],ex:{title:"Ce primești când lucrezi cu noi",items:"O primă discuție fără costuri\nO ofertă clară, fără surprize\nTermene respectate\nSuport după livrare",cta:"Scrie-ne"}},
+ foto:{n:"Cu poză",d:"Produs, echipă, locație",f:["photo","tag","title","text","cta"],L:["foto","fotosplit"],ideas:["Din culisele {b}","Nou în ofertă","Echipa din spatele {b}","Așa arată o zi la noi"],ex:{tag:"Din culise",title:"Așa arată o zi de lucru la noi",text:"",cta:"Află mai multe"}},
+ coperta:{n:"Copertă",d:"Prima pagină",f:["tag","title","text"],L:["bloc","impartit","cadru","banda"],ideas:["Ghid pentru {b}","Ce am învățat în 2026","Planul nostru pe un an"],ex:{tag:"Prezentare",title:"Cine suntem și cum lucrăm",text:"Pe scurt, ce facem și pentru cine."}},
+ sectiune:{n:"Început de capitol",d:"Titlu de secțiune",f:["tag","title"],L:["bloc","cadru","banda"],ideas:["Unde ești acum","Ce facem diferit","Cum lucrăm"],ex:{tag:"Partea 1",title:"Ce facem"}},
+ text:{n:"Text",d:"Titlu și un paragraf",f:["title","body"],L:["text","text2"],ideas:["De ce contează","Cum lucrăm","Ce am observat"],ex:{title:"Cum lucrăm",body:"Pornim de la o discuție despre ce ai nevoie. Îți trimitem o ofertă clară, cu pași și termene, iar după ce o aprobi ne apucăm de treabă și te ținem la curent la fiecare etapă."}},
+ final:{n:"Contact",d:"Ultima pagină",f:["title","cta"],L:["contact","cadru"],ideas:["Hai să vorbim","Ne găsești aici","Începem?"],ex:{title:"Hai să vorbim",cta:"Scrie-ne"}},
+ fata:{n:"Față",d:"Logo și ce faci",f:["tagline"],L:["cvfata","cvfata2"],ideas:[],ex:{tagline:"Marketing pentru afaceri mici"}},
+ verso:{n:"Verso",d:"Nume și contact",f:["person","prole"],L:["cvverso","cvverso2"],ideas:[],ex:{person:"Numele tău",prole:"Funcția ta"}}};
+const KINDS={
+ postare:{n:"Postare",d:"Instagram, Facebook",g:"Social media",fm:["post","story"],pts:["anunt","oferta","eveniment","citat","lista","foto"]},
+ coperta:{n:"Copertă de profil",d:"Facebook, LinkedIn",g:"Social media",fm:["fb","li"],pts:["anunt","oferta","eveniment","citat","foto"]},
+ carusel:{n:"Carusel",d:"Mai multe slide-uri",g:"Social media",fm:["car"],multi:1,pts:["coperta","text","lista","citat","foto","final"],start:["coperta","text","lista","final"]},
+ prezentare:{n:"Prezentare",d:"Pentru clienți, întâlniri",g:"Prezentări",fm:["pres"],multi:1,pts:["coperta","sectiune","text","lista","citat","foto","final"],start:["coperta","sectiune","text","lista","final"]},
+ flyer:{n:"Flyer",d:"A5 sau A4, de tipărit",g:"Print",fm:["a5","a4"],pts:["anunt","oferta","eveniment","lista","foto"]},
+ brosura:{n:"Broșură",d:"A5, mai multe pagini",g:"Print",fm:["b5"],multi:1,pts:["coperta","text","lista","citat","foto","final"],start:["coperta","text","lista","citat"]},
+ carte:{n:"Carte de vizită",d:"Față și verso",g:"Print",fm:["cv"],multi:1,fixed:1,pts:["fata","verso"],start:["fata","verso"]}};
+const DEF={name:"Digital Insight",primary:"#6E0381",dark:"#42175B",accent:"#C6FF00",light:"#FFFFFF",fTitle:"Inter",fBody:"Inter",tone:"cald, direct, fără jargon",tagline:"Marketing pentru afaceri mici",logo:"",bgs:["principal","inchis","deschis","accent"],round:"rotund",deco:"ambele",phone:"0700 000 000",email:"contact@exemplu.ro",web:"digitact.studio",addr:"Mangalia"};
+let brand=JSON.parse(JSON.stringify(DEF));
+try{const s=JSON.parse(localStorage.getItem("atelier-brand")||"null");if(s&&typeof s==="object")brand=Object.assign(brand,s)}catch(e){}
+const newPage=(pt,i)=>({pt,f:Object.assign({},PT[pt].ex,pt==="fata"&&brand.tagline?{tagline:brand.tagline}:{}),photo:"",layout:PT[pt].L[0],bg:["principal","inchis","deschis","accent"][(i||0)%2===1&&pt!=="fata"?2:0]});
+function newDoc(kind,pt){const K=KINDS[kind];const pages=K.multi?K.start.map((p,i)=>newPage(p,i)):[newPage(pt&&K.pts.includes(pt)?pt:K.pts[0])];return{id:null,kind,fmt:K.fm[0],pages,sel:0}}
+let cur=newDoc("postare","anunt");
+let variants=[],logoImg=null,downloads=null,seed=7;
+const P=()=>cur.pages[cur.sel];
+
+/* storage */
+function saveBrand(){try{localStorage.setItem("atelier-brand",JSON.stringify(brand))}catch(e){try{localStorage.setItem("atelier-brand",JSON.stringify(Object.assign({},brand,{logo:""})))}catch(e2){}}}
+const DB={mem:[],db:null,
+ open(){return new Promise(ok=>{try{const r=indexedDB.open("atelier",2);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("mat"))r.result.createObjectStore("mat",{keyPath:"id"})};r.onsuccess=()=>{DB.db=r.result;ok()};r.onerror=()=>ok()}catch(e){ok()}})},
+ tx(m){return DB.db.transaction("mat",m).objectStore("mat")},
+ all(){if(!DB.db)return Promise.resolve(DB.mem.slice());return new Promise(ok=>{const r=DB.tx("readonly").getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])})},
+ put(o){if(!DB.db){DB.mem=DB.mem.filter(x=>x.id!==o.id);DB.mem.push(o);return Promise.resolve()}return new Promise(ok=>{const r=DB.tx("readwrite").put(o);r.onsuccess=()=>ok();r.onerror=()=>ok()})},
+ del(id){if(!DB.db){DB.mem=DB.mem.filter(x=>x.id!==id);return Promise.resolve()}return new Promise(ok=>{const r=DB.tx("readwrite").delete(id);r.onsuccess=()=>ok();r.onerror=()=>ok()})}};
+
+/* fonts, images */
+function spec(f){return(FONTS.find(x=>x[0]===f)||[f,"400;700"])[1]}
+function tw(f){return Math.max(...spec(f).split(";").map(Number))}
+function loadFont(f){const id="gf-"+f.replace(/\s/g,"");if(!document.getElementById(id)){const l=document.createElement("link");l.id=id;l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f.replace(/ /g,"+")+":wght@"+spec(f)+"&display=swap";document.head.appendChild(l)}
+ return Promise.all([document.fonts.load(tw(f)+' 40px "'+f+'"',"ȘșȚțĂăÎîÂâ"),document.fonts.load('400 40px "'+f+'"',"ȘșȚț"),document.fonts.load('600 40px "'+f+'"',"Șș")]).catch(()=>{})}
+const font=(w,s,f)=>w+" "+s+'px "'+f+'", sans-serif';
+const IMG=new Map();
+function img(src){if(!src)return null;const c=IMG.get(src);if(c)return c.ok?c.im:null;const im=new Image();const rec={im,ok:false};IMG.set(src,rec);im.onload=()=>{rec.ok=true;schedule()};im.src=src;return null}
+function loadImg(src){return new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>{IMG.set(src,{im:i,ok:true});ok(i)};i.onerror=()=>ok(null);i.src=src})}
+
+/* colour */
+function rgb(h){h=String(h).replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h,16)||0;return[n>>16&255,n>>8&255,n&255]}
+function lum(h){return rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
+function cr(a,b){const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function bgHex(k){return{principal:brand.primary,inchis:brand.dark,deschis:brand.light,accent:brand.accent}[k]||brand.primary}
+function inkOn(bg){const d=lum(brand.dark)<.12?brand.dark:"#141414";return cr(bg,"#ffffff")>=cr(bg,d)?"#ffffff":d}
+function hiOn(bg){for(const c of[brand.accent,brand.primary,brand.dark,brand.light]){if(c.toLowerCase()!==String(bg).toLowerCase()&&cr(c,bg)>=2.2)return c}return inkOn(bg)}
+function rgba(h,a){const[r,g,b]=rgb(h);return"rgba("+r+","+g+","+b+","+a+")"}
+
+/* drawing helpers */
+function wrap(ctx,t,w){const out=[];for(const para of String(t).split("\n")){let line="";for(const word of para.split(/\s+/).filter(Boolean)){const tst=line?line+" "+word:word;if(ctx.measureText(tst).width<=w||!line)line=tst;else{out.push(line);line=word}}if(line)out.push(line)}return out}
+function fit(ctx,t,fam,wt,w,h,max,min,lh){for(let s=max;s>=min;s-=Math.max(1,s*.04)){ctx.font=font(wt,s,fam);const L=wrap(ctx,t,w);if(L.length*s*lh<=h&&!L.some(l=>ctx.measureText(l).width>w))return{L,s}}ctx.font=font(wt,min,fam);return{L:wrap(ctx,t,w),s:min}}
+function rad(h){return brand.round==="drept"?h*.08:h/2}
+function rr(ctx,x,y,w,h,r){r=Math.min(r,h/2,w/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function rings(ctx,cx,cy,r,c,u){if(brand.deco==="fara"||brand.deco==="puncte")return;ctx.strokeStyle=c;ctx.lineWidth=u*.012;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(cx,cy,r*(1-i*.24),0,Math.PI*2);ctx.stroke()}ctx.fillStyle=c;ctx.beginPath();ctx.arc(cx,cy,r*.22,0,Math.PI*2);ctx.fill()}
+function dots(ctx,x,y,cols,rows,g,r,c){if(brand.deco==="fara"||brand.deco==="cercuri")return;ctx.fillStyle=c;for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){ctx.beginPath();ctx.arc(x+i*g,y+j*g,r,0,Math.PI*2);ctx.fill()}}
+function cover(ctx,im,x,y,w,h){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();if(im){const r=Math.max(w/im.width,h/im.height),iw=im.width*r,ih=im.height*r;ctx.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih)}else{ctx.fillStyle=brand.dark;ctx.fillRect(x,y,w,h);ctx.strokeStyle=rgba("#ffffff",.12);ctx.lineWidth=Math.max(w,h)*.01;for(let i=-h;i<w;i+=Math.max(w,h)*.05){ctx.beginPath();ctx.moveTo(x+i,y+h);ctx.lineTo(x+i+h,y);ctx.stroke()}ctx.fillStyle=rgba("#ffffff",.7);ctx.font=font(600,Math.min(w,h)*.06,brand.fBody);ctx.textAlign="center";ctx.fillText("Adaugă o poză",x+w/2,y+h/2);ctx.textAlign="left"}ctx.restore()}
+function logo(ctx,x,y,h,bg,al,plate){
+ if(logoImg){const r=logoImg.width/logoImg.height,w=Math.min(h*r,h*5),hh=w/r,lx=al==="center"?x-w/2:al==="right"?x-w:x;
+  if(plate){const p=h*.3;ctx.fillStyle=brand.light;rr(ctx,lx-p,y-p*.6,w+2*p,h+p*1.2,rad(h+p*1.2)*.6);ctx.fill()}
+  ctx.drawImage(logoImg,lx,y+(h-hh)/2,w,hh);return}
+ const s=h*.62;ctx.font=font(tw(brand.fTitle),s,brand.fTitle);const t=brand.name||"Numele afacerii";const w=ctx.measureText(t).width+s*.75,lx=al==="center"?x-w/2:al==="right"?x-w:x;
+ ctx.fillStyle=hiOn(bg);if(brand.round==="drept")ctx.fillRect(lx,y+h*.5-s*.24,s*.48,s*.48);else{ctx.beginPath();ctx.arc(lx+s*.24,y+h*.5,s*.24,0,Math.PI*2);ctx.fill()}
+ ctx.fillStyle=inkOn(bg);ctx.textBaseline="middle";ctx.textAlign="left";ctx.fillText(t,lx+s*.75,y+h*.52);ctx.textBaseline="alphabetic"}
+function stack(ctx,box,items,o){
+ const al=o.align||"left",gap=o.gap;const M=[];
+ for(const it of items){if(!it||!it.s||!String(it.s).trim())continue;
+  if(it.k==="t"){const T=fit(ctx,it.s,it.fam,it.wt,box.w*(it.wf||1),box.h*it.hf,it.max,it.min,it.lh);M.push(Object.assign({},it,{T,h:T.L.length*T.s*it.lh}))}
+  else{ctx.font=font(it.wt||700,it.size,it.fam||brand.fBody);const w=Math.min(box.w,ctx.measureText(it.s).width+it.size*(it.pad||1.8));M.push(Object.assign({},it,{w,h:it.size*(it.hm||2.2)}))}}
+ const total=M.reduce((a,p)=>a+p.h,0)+gap*Math.max(0,M.length-1);
+ let y=o.anchor==="top"?box.y:o.anchor==="center"?box.y+(box.h-total)/2:box.y+box.h-total;const y0=y;
+ const X=w=>al==="center"?box.x+(box.w-w)/2:box.x;
+ for(const p of M){
+  if(p.k==="t"){ctx.fillStyle=p.c;ctx.globalAlpha=p.alpha||1;ctx.font=font(p.wt,p.T.s,p.fam);ctx.textAlign=al;p.T.L.forEach((l,i)=>ctx.fillText(l,al==="center"?box.x+box.w/2:box.x,y+p.T.s*p.lh*i+p.T.s*.92));ctx.globalAlpha=1}
+  else{if(p.fill){ctx.fillStyle=p.fill;rr(ctx,X(p.w),y,p.w,p.h,rad(p.h)*(p.k==="cta"?.45:1));ctx.fill()}ctx.fillStyle=p.c;ctx.font=font(p.wt||700,p.size,p.fam||brand.fBody);ctx.textAlign=p.fill?"center":al;const tx=p.fill?X(p.w)+p.w/2:(al==="center"?box.x+box.w/2:box.x);ctx.fillText(p.s,tx,y+p.h*.64,p.w-(p.fill?p.size:0))}
+  y+=p.h+gap}
+ ctx.textAlign="left";return{top:y0,bottom:y-gap}}
+function T(s,c,u,max,hf,o){return Object.assign({k:"t",s,c,fam:brand.fTitle,wt:tw(brand.fTitle),max:u*max,min:u*.04,hf,lh:1.08},o||{})}
+function B(s,c,u,hf,o){return Object.assign({k:"t",s,c,fam:brand.fBody,wt:400,max:u*.045,min:u*.024,hf,lh:1.35,alpha:.9},o||{})}
+function Pl(s,fill,c,size,o){return Object.assign({k:"p",s,fill,c,size,hm:1.9,pad:1.6,wt:600},o||{})}
+function C(s,fill,c,size){return{k:"cta",s,fill,c,size,hm:2.4,pad:2.2,wt:700}}
+function contacts(){return[brand.phone,brand.email,brand.web,brand.addr].map(s=>String(s||"").trim()).filter(Boolean)}
+function contactRows(ctx,x,y,w,h,s,c,dot,al){const L=contacts();if(!L.length)return;if(al==="center"&&h<s*1.7*L.length){const t=L.join("   ·   ");let fs=s;ctx.font=font(500,fs,brand.fBody);while(ctx.measureText(t).width>w&&fs>s*.45){fs*=.94;ctx.font=font(500,fs,brand.fBody)}ctx.fillStyle=c;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(t,x+w/2,y+Math.min(h,fs*2)/2);ctx.textAlign="left";ctx.textBaseline="alphabetic";return}const rh=Math.min(s*1.7,h/L.length);let fs=Math.min(s,rh/1.35);ctx.font=font(500,fs,brand.fBody);while(L.some(t=>ctx.measureText(t).width>w-fs*1.4)&&fs>s*.5){fs*=.94;ctx.font=font(500,fs,brand.fBody)}
+ L.forEach((t,i)=>{const cy=y+rh*i+rh/2;ctx.textBaseline="middle";if(al==="center"){ctx.fillStyle=c;ctx.textAlign="center";ctx.fillText(t,x+w/2,cy)}else{ctx.fillStyle=dot;ctx.beginPath();ctx.arc(x+fs*.3,cy,fs*.22,0,Math.PI*2);ctx.fill();ctx.fillStyle=c;ctx.textAlign="left";ctx.fillText(t,x+fs*1.1,cy)}});ctx.textAlign="left";ctx.textBaseline="alphabetic"}
+
+function gen(pt,f){
+ if(pt==="oferta")return{tag:f.big,title:f.title,text:[f.text,f.until?"Valabil până la "+f.until:""].filter(Boolean).join(" "),cta:f.cta};
+ if(pt==="eveniment")return{tag:[f.date,f.place].filter(Boolean).join(" · "),title:f.title,text:f.text,cta:f.cta};
+ if(pt==="citat")return{tag:"",title:f.quote?"„"+f.quote.replace(/^[„"“]+|[”"]+$/g,"")+"”":"",text:[f.author,f.role].filter(Boolean).join(", "),cta:""};
+ if(pt==="lista")return{tag:"",title:f.title,text:String(f.items||"").split("\n").filter(Boolean).join(" · "),cta:f.cta};
+ if(pt==="text")return{tag:"",title:f.title,text:f.body,cta:""};
+ if(pt==="final")return{tag:"",title:f.title,text:contacts().slice(0,2).join(" · "),cta:f.cta};
+ return{tag:f.tag||"",title:f.title||"",text:f.text||"",cta:f.cta||""}}
+function textCol(ctx,box,g,bg,u,o){const ink=inkOn(bg),hi=hiOn(bg),k=o.compact?.82:1,cta=o.ctaFill||hi;
+ return stack(ctx,box,[Pl(g.tag,hi,inkOn(hi),u*.034*k),T(g.title,ink,u,o.tmax,g.text?(o.compact?.5:.42):.62,{min:u*.042}),B(g.text,ink,u,.2,{max:u*.042*k}),C(g.cta,cta,inkOn(cta),u*.036*k)],{anchor:o.anchor,align:o.align,gap:u*.032*(o.compact?.6:1)})}
+
+function draw(cv,pg,fmt,opt){
+ opt=opt||{};const Fm=FMTS[fmt],W=Fm.W,H=Fm.H,b=Fm.bleed||0,sc=opt.scale||1;cv.width=Math.max(1,Math.round(W*sc));cv.height=Math.max(1,Math.round(H*sc));const ctx=cv.getContext("2d");ctx.setTransform(sc,0,0,sc,0,0);
+ if(opt.collect){const Cl=opt.collect;ctx.fillText=function(s,x,y,mw){s=String(s);if(!s.trim())return;const w=ctx.measureText(s).width;Cl.push({s,x,y,w:mw?Math.min(w,mw):w,font:ctx.font,fill:ctx.fillStyle,align:ctx.textAlign,base:ctx.textBaseline,alpha:ctx.globalAlpha})}}
+ const W0=W-2*b,H0=H-2*b,wide=W0/H0>1.6,u=wide?H0*1.5:Math.min(W0,H0),m=(wide?H0*.13:u*.075)+b,ml=fmt==="li"?W*.27:m,top=fmt==="story"?H*.11:m,bot=fmt==="story"?H*.1:m;
+ const tmax=wide?(W0/H0>3?.12:.1):fmt==="story"?.12:.105;
+ const f=pg.f||{},g=gen(pg.pt,f),bg=bgHex(pg.bg),ink=inkOn(bg),hi=hiOn(bg),L=pg.layout,ph=img(pg.photo);
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.textBaseline="alphabetic";
+ if(L==="bloc"){
+  rings(ctx,W-b-u*.1,top+u*.06,u*(wide?.42:.3),hi,u);if(!wide)dots(ctx,W-m-u*.2,H-bot-u*.12,5,3,u*.045,u*.008,hi);
+  logo(ctx,ml,top,u*.075,bg,"left");const y=top+(wide?u*.085:u*.2);textCol(ctx,{x:ml,y,w:(wide?W*.56-(ml-m):W-2*m),h:H-y-(wide?bot*.8:bot)},g,bg,u,{anchor:"bottom",tmax,compact:wide});
+ }else if(L==="impartit"){
+  const lb=brand.light,col=pg.bg==="deschis"?brand.primary:bg;ctx.fillStyle=lb;ctx.fillRect(0,0,W,H);
+  if(wide){const pw=W*.4;ctx.fillStyle=col;ctx.fillRect(W-pw,0,pw,H);rings(ctx,W-pw/2,H/2,H0*.32,hiOn(col),u);dots(ctx,W-pw+H0*.1,b+H0*.16,4,3,H0*.07,H0*.012,inkOn(col));
+   logo(ctx,ml,m*.8,u*.07,lb,"left");textCol(ctx,{x:ml,y:m*.8+u*.085,w:W-pw-m-ml,h:H-m*.8-u*.085-m*.6},g,lb,u,{anchor:"center",tmax,ctaFill:col,compact:true})}
+  else{const phh=H*(fmt==="story"?.4:.42);ctx.fillStyle=col;ctx.fillRect(0,0,W,phh);rings(ctx,W-b-u*.18,phh*.62,u*.2,hiOn(col),u);dots(ctx,m,phh-u*.2,5,3,u*.05,u*.008,inkOn(col));
+   logo(ctx,m,top,u*.075,col,"left");textCol(ctx,{x:m,y:phh+m*.9-b,w:W-2*m,h:H-phh-m*.9+b-bot},g,lb,u,{anchor:"top",tmax:tmax*.95,ctaFill:col})}
+ }else if(L==="cadru"){
+  const i=m*.5+b*.5,sy=fmt==="story"?H*.05:0;ctx.strokeStyle=hi;ctx.lineWidth=u*.014;if(brand.round==="drept")ctx.strokeRect(i,i+sy,W-2*i,H-2*i-2*sy);else{rr(ctx,i,i+sy,W-2*i,H-2*i-2*sy,u*.05);ctx.stroke()}
+  const lh=u*.07;logo(ctx,W/2,H-bot-lh-(wide?0:u*.02),lh,bg,"center");
+  if(pg.pt==="final"){const r=textCol(ctx,{x:m*1.4,y:top+u*.02,w:W-m*2.8,h:(H-top-bot)*.5},g.cta?Object.assign({},g,{text:""}):g,bg,u,{anchor:"bottom",align:"center",tmax:tmax*.95,compact:wide});contactRows(ctx,m*1.4,r.bottom+u*.04,W-m*2.8,H-bot-lh-u*.06-r.bottom-u*.04,u*.036,ink,hi,"center")}
+  else textCol(ctx,{x:m*1.4,y:top+(wide?0:u*.04),w:W-m*2.8,h:H-top-bot-lh-u*.1},g,bg,u,{anchor:"center",align:"center",tmax:tmax*.95,compact:wide});
+ }else if(L==="banda"){
+  const bh=wide?H0*.26:u*.17,by=H-bh-b-(fmt==="story"?H*.07:0);ctx.fillStyle=hi;ctx.fillRect(0,by,W,H-by);
+  logo(ctx,W-m,by+bh*.25,bh*.5,hi,"right");dots(ctx,W-m-u*.2,top,5,4,u*.045,u*.008,hi);
+  textCol(ctx,{x:ml,y:top,w:wide?W*.62-(ml-m):W-2*m,h:by-top-u*.03},Object.assign({},g,{cta:""}),bg,u,{anchor:"center",tmax,compact:wide});
+  if(g.cta){const mw=wide?W*.5:(W-2*m)*.5;let cs=u*.04;ctx.font=font(700,cs,brand.fBody);while(ctx.measureText(g.cta+"  →").width>mw&&cs>u*.022){cs*=.94;ctx.font=font(700,cs,brand.fBody)}ctx.fillStyle=inkOn(hi);ctx.textBaseline="middle";ctx.fillText(g.cta+"  →",ml,by+bh/2,mw);ctx.textBaseline="alphabetic"}
+ }else if(L==="oferta"){
+  rings(ctx,W-b-u*.08,top+u*.04,u*(wide?.38:.24),hi,u);logo(ctx,ml,top,u*.075,bg,"left");const y=top+u*(wide?.1:.16),k=wide?.8:1;
+  stack(ctx,{x:ml,y,w:(wide?W*.55-(ml-m):W-2*m),h:H-y-bot},[T(f.big,hi,u,wide?.22:.3,.36,{lh:1,min:u*.06}),T(f.title,ink,u,tmax*.85,.26),B(f.text,ink,u,.12,{max:u*.04*k}),Pl(f.until?"Valabil până la "+f.until:"",null,ink,u*.034*k,{hm:1.5,wt:600}),C(f.cta,hi,inkOn(hi),u*.036*k)],{anchor:"bottom",gap:u*.028*(wide?.6:1)});
+ }else if(L==="eveniment"){
+  logo(ctx,ml,top,u*.075,bg,"left");dots(ctx,W-m-u*.2,top+u*.01,5,3,u*.045,u*.008,hi);
+  const cw=wide?H0*.62:u*.5,chh=wide?H0*.5:u*.24,cx=ml,cy=wide?(H-chh)/2+u*.03:top+u*.15;
+  ctx.fillStyle=hi;rr(ctx,cx,cy,cw,chh,rad(chh)*.25);ctx.fill();
+  const D=fit(ctx,f.date||"Data",brand.fTitle,tw(brand.fTitle),cw*.84,chh*.7,chh*.5,u*.03,1.02);ctx.fillStyle=inkOn(hi);ctx.font=font(tw(brand.fTitle),D.s,brand.fTitle);const dh=D.L.length*D.s*1.02;D.L.forEach((l,i)=>ctx.fillText(l,cx+cw*.08,cy+(chh-dh)/2+D.s*(i*1.02+.88)));
+  const box=wide?{x:cx+cw+u*.05,y:top,w:W-cx-cw-u*.05-m,h:H-top-bot}:{x:m,y:cy+chh+u*.06,w:W-2*m,h:H-cy-chh-u*.06-bot};
+  stack(ctx,box,[Pl(f.place,null,hi,u*.04*(wide?.8:1),{hm:1.6,wt:700}),T(f.title,ink,u,tmax*.95,f.text?.45:.6),B(f.text,ink,u,.2,{max:u*.042*(wide?.8:1)}),C(f.cta,hi,inkOn(hi),u*.036*(wide?.82:1))],{anchor:wide?"center":"top",gap:u*.03*(wide?.6:1)});
+ }else if(L==="citat"){
+  ctx.fillStyle=hi;ctx.font=font(tw(brand.fTitle),u*(wide?.3:.36),brand.fTitle);ctx.fillText("”",ml-u*.01,wide?top+u*.2:top+u*.26);const qx=wide?ml+u*.19:ml;
+  const lh=u*.065;logo(ctx,W-m,H-bot-lh,lh,bg,"right");const q=f.quote?f.quote.replace(/^[„"“]+|[”"]+$/g,"")+"”":"";
+  stack(ctx,{x:qx,y:top+u*(wide?0:.2),w:(wide?W*.72-(qx-m):W-2*m),h:H-top-u*(wide?0:.2)-bot-(wide?0:lh+u*.04)},[T(q,ink,u,.085,.62,{lh:1.18,wt:Math.min(700,tw(brand.fTitle))}),{k:"t",s:f.author,c:hi,fam:brand.fBody,wt:700,max:u*.044,min:u*.026,hf:.1,lh:1.2},B(f.role,ink,u,.1,{max:u*.036})],{anchor:"center",gap:u*.025});
+ }else if(L==="lista"||L==="lista2"){
+  const items=String(f.items||"").split("\n").map(s=>s.trim()).filter(Boolean).slice(0,5);let lb=bg,area;
+  if(L==="lista"){logo(ctx,ml,top,u*.065,bg,"left");const r=stack(ctx,{x:ml,y:top+u*.12,w:(wide?W*.36:W-2*m),h:wide?H-top-u*.12-bot:H0*.26},[T(f.title,ink,u,wide?.085:.09,.95)],{anchor:"top",gap:0});
+   area=wide?{x:ml+W*.4,y:top,w:W-ml-W*.4-m,h:H-top-bot}:{x:m,y:r.bottom+u*.06,w:W-2*m,h:H-r.bottom-u*.06-bot-u*.11}}
+  else{const col=pg.bg==="deschis"?brand.primary:bg;lb=brand.light;ctx.fillStyle=lb;ctx.fillRect(0,0,W,H);
+   if(wide){const pw=W*.4;ctx.fillStyle=col;ctx.fillRect(0,0,pw,H);logo(ctx,ml,m*.7,u*.06,col,"left");stack(ctx,{x:ml,y:m*.7+u*.09,w:pw-ml-m*.7,h:H-m*.7-u*.09-m*.7},[T(f.title,inkOn(col),u,.085,.95)],{anchor:"center",gap:0});area={x:pw+m,y:m*.8,w:W-pw-2*m,h:H-m*1.6}}
+   else{const phh=H*(fmt==="story"?.32:.36);ctx.fillStyle=col;ctx.fillRect(0,0,W,phh);logo(ctx,m,top,u*.065,col,"left");rings(ctx,W-b-u*.12,top+u*.02,u*.16,hiOn(col),u);stack(ctx,{x:m,y:top+u*.1,w:W-2*m-u*.26,h:phh-top-u*.1-m*.6},[T(f.title,inkOn(col),u,.09,.95)],{anchor:"bottom",gap:0});area={x:m,y:phh+m*.7-b,w:W-2*m,h:H-phh-m*.7+b-bot-u*.11}}}
+  const bgc=L==="lista2"?lb:bg,ic=L==="lista2"?(pg.bg==="deschis"?brand.primary:bg):hiOn(bg);
+  const n=Math.max(1,items.length),rowH=area.h/n,cr_=Math.min(rowH*.34,u*.04);let s=Math.min(u*.048,rowH*.36);const tw_=area.w-cr_*2-u*.03;
+  for(;s>u*.022;s*=.95){ctx.font=font(600,s,brand.fBody);if(items.every(t=>wrap(ctx,t,tw_).length*s*1.25<=rowH*.9))break}
+  items.forEach((t,i)=>{const cy=area.y+rowH*i+rowH/2;ctx.fillStyle=ic;if(L==="lista"){ctx.beginPath();ctx.arc(area.x+cr_,cy,cr_,0,Math.PI*2);ctx.fill();ctx.fillStyle=inkOn(ic);ctx.font=font(800,cr_*1.1,brand.fBody);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(i+1),area.x+cr_,cy+cr_*.04)}
+   else{rr(ctx,area.x,cy-cr_,cr_*2,cr_*2,rad(cr_*2)*.3);ctx.fill();ctx.strokeStyle=inkOn(ic);ctx.lineWidth=cr_*.22;ctx.beginPath();ctx.moveTo(area.x+cr_*.55,cy);ctx.lineTo(area.x+cr_*.9,cy+cr_*.38);ctx.lineTo(area.x+cr_*1.5,cy-cr_*.4);ctx.stroke()}
+   ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle=inkOn(bgc);ctx.font=font(600,s,brand.fBody);const Ls=wrap(ctx,t,tw_);Ls.forEach((l,j)=>ctx.fillText(l,area.x+cr_*2+u*.03,cy+(j-(Ls.length-1)/2)*s*1.25));ctx.textBaseline="alphabetic"});
+  if(f.cta&&!wide){const cs=u*.034;ctx.font=font(700,cs,brand.fBody);ctx.fillStyle=L==="lista2"?ic:hiOn(bg);ctx.fillText(f.cta+"  →",m,H-bot-cs*.2)}
+ }else if(L==="foto"){
+  cover(ctx,ph,0,0,W,H);if(wide){const g2=ctx.createLinearGradient(0,0,W*.75,0);g2.addColorStop(0,rgba(brand.dark,.9));g2.addColorStop(1,rgba(brand.dark,0));ctx.fillStyle=g2;ctx.fillRect(0,0,W,H)}else{const gr=ctx.createLinearGradient(0,H*.3,0,H);gr.addColorStop(0,rgba(brand.dark,0));gr.addColorStop(.55,rgba(brand.dark,.75));gr.addColorStop(1,rgba(brand.dark,.95));ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
+  logo(ctx,ml+(logoImg?u*.02:0),top,u*.07,brand.dark,"left",true);const y=wide?top+u*.085:H*.42;textCol(ctx,{x:ml,y,w:wide?W*.5-(ml-m):W-2*m,h:H-y-bot},g,brand.dark,u,{anchor:"bottom",tmax,compact:wide});
+ }else if(L==="fotosplit"){
+  if(wide){const pw=W*.46;cover(ctx,ph,W-pw,0,pw,H);logo(ctx,ml,m*.8,u*.07,bg,"left");textCol(ctx,{x:ml,y:m*.8+u*.085,w:W-pw-m-ml,h:H-m*.8-u*.085-m*.6},g,bg,u,{anchor:"center",tmax,compact:true})}
+  else{const phh=H*(fmt==="story"?.5:.52);cover(ctx,ph,0,0,W,phh);logo(ctx,m,top,u*.07,brand.dark,"left",true);textCol(ctx,{x:m,y:phh+m*.8-b,w:W-2*m,h:H-phh-m*.8+b-bot},g,bg,u,{anchor:"top",tmax:tmax*.95})}
+ }else if(L==="text"||L==="text2"){
+  let tb,bb,bodyBg=bg;
+  if(L==="text"){if(!wide)dots(ctx,W-m-u*.2,top,5,3,u*.045,u*.008,hi);logo(ctx,wide?ml:W-m,wide?top:H-bot-u*.06,u*.06,bg,wide?"left":"right");
+   tb=wide?{x:ml,y:top+u*.08,w:W*.34,h:H-top-u*.08-bot}:{x:m,y:top,w:W-2*m-u*.22,h:(H-top-bot)*.34};bb=wide?{x:ml+W*.4,y:top,w:W-ml-W*.4-m,h:H-top-bot}:null}
+  else{const col=pg.bg==="deschis"?brand.primary:bg;bodyBg=brand.light;ctx.fillStyle=bodyBg;ctx.fillRect(0,0,W,H);
+   if(wide){const pw=W*.4;ctx.fillStyle=col;ctx.fillRect(0,0,pw,H);rings(ctx,pw-H0*.04,H-b-H0*.04,H0*.22,hiOn(col),u);logo(ctx,ml,m*.7,u*.06,col,"left");stack(ctx,{x:ml,y:m*.7+u*.09,w:pw-ml-m*.7,h:H-m*.7-u*.09-m*.9},[T(g.title,inkOn(col),u,.085,.95)],{anchor:"center",gap:0});bb={x:pw+m,y:m,w:W-pw-2*m,h:H-2*m}}
+   else{const phh=H*.34;ctx.fillStyle=col;ctx.fillRect(0,0,W,phh);logo(ctx,m,top,u*.065,col,"left");rings(ctx,W-b-u*.12,top+u*.02,u*.16,hiOn(col),u);stack(ctx,{x:m,y:top+u*.1,w:W-2*m-u*.26,h:phh-top-u*.1-m*.6},[T(g.title,inkOn(col),u,.09,.95)],{anchor:"bottom",gap:0});bb={x:m,y:phh+m*.8-b,w:W-2*m,h:H-phh-m*.8+b-bot}}}
+  if(L==="text"){const r=stack(ctx,tb,[T(g.title,ink,u,wide?.085:.09,.95)],{anchor:wide?"center":"top",gap:0});if(!wide)bb={x:m,y:r.bottom+u*.06,w:W-2*m,h:H-r.bottom-u*.06-bot-u*.1}}
+  stack(ctx,bb,[B(g.text,inkOn(bodyBg),u,1,{max:u*(wide?.04:.046),min:u*.022,lh:1.5,alpha:1})],{anchor:wide?"center":"top",gap:0});
+ }else if(L==="contact"){
+  rings(ctx,W-b-u*.08,H-b-u*.08,u*(wide?.34:.26),hi,u);logo(ctx,ml,top,u*.075,bg,"left");
+  if(wide){textCol(ctx,{x:ml,y:top+u*.1,w:W*.42,h:H-top-u*.1-bot},{tag:"",title:g.title,text:"",cta:g.cta},bg,u,{anchor:"center",tmax,compact:true});contactRows(ctx,W*.52,top+u*.04,W*.3,H-top-bot-u*.08,u*.034,ink,hi)}
+  else{const r=textCol(ctx,{x:m,y:top+u*.16,w:W-2*m,h:(H-top-bot)*.42},{tag:"",title:g.title,text:"",cta:g.cta},bg,u,{anchor:"bottom",tmax});contactRows(ctx,m,r.bottom+u*.08,W*.62,H-bot-r.bottom-u*.1,u*.04,ink,hi)}
+ }else if(L==="cvfata"||L==="cvfata2"){
+  const lh=logoImg?H0*.3:H0*.2;
+  if(L==="cvfata"){rings(ctx,W-b-H0*.02,H-b-H0*.02,H0*.42,hi,u*.6);const ty=H/2-lh/2-(f.tagline?H0*.06:0);logo(ctx,W/2,ty,lh,bg,"center");if(f.tagline){const T2=fit(ctx,f.tagline,brand.fBody,500,W0*.8,H0*.12,H0*.07,H0*.04,1.2);ctx.fillStyle=ink;ctx.globalAlpha=.88;ctx.font=font(500,T2.s,brand.fBody);ctx.textAlign="center";ctx.fillText(T2.L.join(" "),W/2,ty+lh+H0*.13);ctx.globalAlpha=1;ctx.textAlign="left"}}
+  else{const sw=W0*.16;ctx.fillStyle=hi;ctx.fillRect(W-b-sw,0,sw+b,H);dots(ctx,W-b-sw*.72,b+H0*.2,3,5,sw*.22,sw*.04,inkOn(hi));const lx=b+H0*.16;logo(ctx,lx,H/2-lh/2-(f.tagline?H0*.05:0),lh,bg,"left");if(f.tagline){const T2=fit(ctx,f.tagline,brand.fBody,500,W0*.6,H0*.12,H0*.065,H0*.04,1.2);ctx.fillStyle=ink;ctx.globalAlpha=.88;ctx.font=font(500,T2.s,brand.fBody);ctx.fillText(T2.L.join(" "),lx,H/2+lh/2+H0*.08);ctx.globalAlpha=1}}
+ }else if(L==="cvverso"||L==="cvverso2"){
+  if(L==="cvverso"){const sw=b+H0*.05;ctx.fillStyle=hi;ctx.fillRect(0,0,sw,H);const x=b+H0*.16,lh=H0*.13;logo(ctx,W-b-H0*.1,b+H0*.1,lh,bg,"right");
+   const N=fit(ctx,f.person||"",brand.fTitle,tw(brand.fTitle),W0*.6,H0*.2,H0*.12,H0*.06,1.05);ctx.fillStyle=ink;ctx.font=font(tw(brand.fTitle),N.s,brand.fTitle);ctx.fillText(N.L[0]||"",x,b+H0*.36);
+   ctx.fillStyle=hi;ctx.font=font(600,H0*.06,brand.fBody);ctx.fillText(f.prole||"",x,b+H0*.36+H0*.1);
+   contactRows(ctx,x,b+H0*.55,W0*.8,H0*.36,H0*.055,ink,hi)}
+  else{rings(ctx,b+H0*.02,b+H0*.02,H0*.3,hi,u*.5);const N=fit(ctx,f.person||"",brand.fTitle,tw(brand.fTitle),W0*.8,H0*.18,H0*.11,H0*.06,1.05);ctx.fillStyle=ink;ctx.textAlign="center";ctx.font=font(tw(brand.fTitle),N.s,brand.fTitle);ctx.fillText(N.L[0]||"",W/2,b+H0*.3);ctx.fillStyle=hi;ctx.font=font(600,H0*.058,brand.fBody);ctx.fillText(f.prole||"",W/2,b+H0*.4);ctx.textAlign="left";
+   contactRows(ctx,b+W0*.1,b+H0*.47,W0*.8,H0*.32,H0*.05,ink,hi,"center");logo(ctx,W/2,H-b-H0*.17,H0*.1,bg,"center")}
+ }
+ if(opt.guides&&b){ctx.save();ctx.setLineDash([b*.5,b*.4]);ctx.lineWidth=Math.max(2,b*.08);ctx.strokeStyle="rgba(255,0,90,.9)";ctx.strokeRect(b,b,W0,H0);ctx.restore()}
+}
+
+/* variants */
+function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+function makeVariants(shuffle){
+ const pg=P(),t=PT[pg.pt],bgs=brand.bgs&&brand.bgs.length?brand.bgs:["principal"];
+ let combos=[];for(const l of t.L)for(const b of bgs){if(["impartit","lista2","text2"].includes(l)&&b==="deschis"&&bgs.includes("principal"))continue;combos.push({layout:l,bg:b})}
+ if(shuffle)for(let i=combos.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[combos[i],combos[j]]=[combos[j],combos[i]]}
+ const out=[],used=new Set();for(const c of combos){if(out.length<3&&!used.has(c.layout)){out.push(c);used.add(c.layout)}}
+ for(const c of combos){if(out.length>=3)break;if(!out.some(o=>o.layout===c.layout&&o.bg===c.bg))out.push(c)}
+ variants=out;if(!shuffle&&!variants.some(v=>v.layout===pg.layout&&v.bg===pg.bg)){variants[variants.length-1]={layout:pg.layout,bg:pg.bg}}}
+
+/* UI */
+function el(tag,attrs,text){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
+const scaleFor=(fmt,max)=>Math.min(1,max/Math.max(FMTS[fmt].W,FMTS[fmt].H));
+function buildKinds(){const box=$("kinds");box.innerHTML="";const groups={};for(const[k,K]of Object.entries(KINDS))(groups[K.g]=groups[K.g]||[]).push([k,K]);
+ for(const[g,list]of Object.entries(groups)){box.appendChild(el("h4",{},g));const grid=el("div",{class:"kinds"});for(const[k,K]of list){const b=el("button",{type:"button","data-k":k,"aria-pressed":String(k===cur.kind)},K.n);b.appendChild(el("small",{},K.d));grid.appendChild(b)}box.appendChild(grid)}}
+function buildFmts(){const K=KINDS[cur.kind],box=$("fmts");box.innerHTML="";for(const k of K.fm)box.appendChild(el("button",{type:"button","data-f":k,"aria-pressed":String(k===cur.fmt)},FMTS[k].n));
+ const pr=!!FMTS[cur.fmt].mm;$("fmtHint").textContent=cur.kind==="prezentare"?"În PowerPoint, textele se pot modifica. Dacă fontul brandului nu e instalat pe calculator, PowerPoint folosește altul: îl poți instala gratuit de pe fonts.google.com.":pr?"Pentru tipar: fișierul are 3 mm în plus pe fiecare margine, pentru tăiere. Spune-i tipografiei că PDF-ul include margini de tăiere.":cur.kind==="carusel"?"Descarci toate slide-urile odată, ca imagini sau ca PDF pentru LinkedIn.":"";}
+function buildPType(){const K=KINDS[cur.kind],box=$("ptypeBox");box.innerHTML="";const pg=P();
+ $("txtH").textContent=K.multi?"3. Pagina "+(cur.sel+1)+" din "+cur.pages.length:"3. Ce scrii pe el";
+ if(K.fixed)return;
+ if(K.multi){box.appendChild(el("label",{for:"ptSel"},"Tipul paginii"));const s=el("select",{id:"ptSel"});for(const p of K.pts){const o=el("option",{value:p},PT[p].n+" · "+PT[p].d);if(p===pg.pt)o.selected=true;s.appendChild(o)}s.onchange=()=>{cur.pages[cur.sel]=newPage(s.value);makeVariants(false);buildAll()};box.appendChild(s);return}
+ const grid=el("div",{class:"types"});for(const p of K.pts){const b=el("button",{type:"button","aria-pressed":String(p===pg.pt)},PT[p].n);b.appendChild(el("small",{},PT[p].d));b.onclick=()=>{if(p!==pg.pt){cur.pages[0]=newPage(p);cur.id=null;makeVariants(false);buildAll()}};grid.appendChild(b)}box.appendChild(grid)}
+function buildFields(){
+ const pg=P(),t=PT[pg.pt],box=$("fields");box.innerHTML="";
+ $("typeHint").textContent=pg.pt==="citat"?"Folosește doar cuvintele reale ale unui client, cu acordul lui.":pg.pt==="final"||pg.pt==="verso"?"Datele de contact vin din „Brandul meu”.":"Exemplele din câmpuri sunt doar ca să vezi cum arată. Înlocuiește-le cu ale tale.";
+ for(const k of t.f){const d=F[k];
+  if(k==="photo"){box.appendChild(el("label",{for:"in-photo"},d.l));const w=el("div",{class:"photo"});const inp=el("input",{type:"file",id:"in-photo",accept:"image/png,image/jpeg,image/webp"});w.appendChild(inp);if(pg.photo){const im=el("img",{alt:"Poza aleasă"});im.src=pg.photo;w.appendChild(im);const del=el("button",{type:"button",class:"small"},"Scoate poza");del.onclick=()=>{pg.photo="";buildFields();renderAll()};w.appendChild(del)}
+   inp.onchange=async e=>{const file=e.target.files[0];if(!file)return;pg.photo=await shrink(file,FMTS[cur.fmt].mm?3000:2000,.88);await loadImg(pg.photo);buildFields();renderAll()};box.appendChild(w);continue}
+  box.appendChild(el("label",{for:"in-"+k},d.l));const inp=el(d.a?"textarea":"input",d.a?{id:"in-"+k}:{type:"text",id:"in-"+k});if(d.ph)inp.placeholder=d.ph;if(k==="body")inp.style.minHeight="130px";inp.value=pg.f[k]||"";inp.oninput=()=>{pg.f[k]=inp.value;schedule()};box.appendChild(inp);
+  if(k==="title"&&t.ideas.length){const ide=el("div",{class:"ideas","aria-label":"Idei de titluri"});for(const s of t.ideas){const txt=s.replace("{b}",brand.name||"noi").replace("{until}",pg.f.until||"final de lună");const b=el("button",{type:"button"},txt);b.onclick=()=>{pg.f.title=txt;inp.value=txt;schedule()};ide.appendChild(b)}box.appendChild(ide)}}
+ updPrompt()}
+function buildStrip(){const K=KINDS[cur.kind];$("pagesBox").hidden=!K.multi;if(!K.multi)return;const box=$("strip");box.innerHTML="";
+ cur.pages.forEach((pg,i)=>{const b=el("button",{type:"button","aria-pressed":String(i===cur.sel),"aria-label":"Pagina "+(i+1)});b.appendChild(el("canvas"));b.appendChild(el("span",{},K.fixed?PT[pg.pt].n:String(i+1)));b.onclick=()=>{cur.sel=i;makeVariants(false);buildAll()};box.appendChild(b)});
+ $("addType").innerHTML="";for(const p of K.pts)$("addType").appendChild(el("option",{value:p},PT[p].n));
+ for(const id of["addType","addPage","movL","movR","delPage"])$(id).hidden=!!K.fixed;
+ $("movL").disabled=cur.sel===0;$("movR").disabled=cur.sel===cur.pages.length-1;$("delPage").disabled=cur.pages.length<2;$("addPage").disabled=cur.pages.length>=20;
+ const n=cur.pages.length;$("pagesHint").textContent=cur.kind==="brosura"?(n%4===0?n+" pagini. Bun pentru tipar.":n+" pagini. Pentru tipar, broșura are nevoie de un număr de pagini multiplu de 4 (4, 8, 12)."):cur.kind==="carusel"?n+" slide-uri. Instagram acceptă până la 20.":""}
+function buildVars(){const box=$("vars");box.innerHTML="";variants.forEach((v,i)=>{const b=el("button",{type:"button","aria-label":"Varianta "+(i+1)});b.appendChild(el("canvas"));b.onclick=()=>{P().layout=v.layout;P().bg=v.bg;renderAll()};box.appendChild(b)})}
+function buildDl(){const box=$("dlBtns");box.innerHTML="";const K=KINDS[cur.kind],pr=!!FMTS[cur.fmt].mm;const add=(t,fn,main)=>{const b=el("button",{type:"button",class:main?"main":""},t);b.onclick=fn;box.appendChild(b)};
+ if(pr)add("Descarcă PDF pentru tipar",()=>exportPDF(),1);
+ else if(cur.kind==="carusel"){add("Descarcă imaginile (ZIP)",()=>exportZIP(),1);add("PDF pentru LinkedIn",()=>exportPDF())}
+ else if(cur.kind==="prezentare"){add("Descarcă PDF",()=>exportPDF(),1);add("PowerPoint editabil",()=>exportPPTX());add("Imaginile (ZIP)",()=>exportZIP())}
+ else add("Descarcă PNG",()=>exportPNG(),1)}
+function buildAll(){buildKinds();buildFmts();buildPType();buildFields();buildStrip();buildVars();buildDl();renderAll()}
+let pend=0;function schedule(){if(pend)return;pend=requestAnimationFrame(()=>{pend=0;renderAll()})}
+function renderAll(){if($("p-creeaza").hidden){drawBrandPrev();return}
+ const pg=P(),pr=!!FMTS[cur.fmt].mm;draw($("big"),pg,cur.fmt,{scale:scaleFor(cur.fmt,1400),guides:pr});$("guideNote").hidden=!pr;
+ [...$("vars").children].forEach((b,i)=>{const v=variants[i];b.setAttribute("aria-pressed",String(v.layout===pg.layout&&v.bg===pg.bg));draw(b.querySelector("canvas"),Object.assign({},pg,v),cur.fmt,{scale:scaleFor(cur.fmt,420)})});
+ if(KINDS[cur.kind].multi)[...$("strip").children].forEach((b,i)=>{b.setAttribute("aria-pressed",String(i===cur.sel));draw(b.querySelector("canvas"),cur.pages[i],cur.fmt,{scale:scaleFor(cur.fmt,240)})});
+ updPrompt()}
+function drawBrandPrev(){if($("p-brand").hidden)return;draw($("bPrev"),{pt:"anunt",f:PT.anunt.ex,layout:"bloc",bg:(brand.bgs&&brand.bgs[0])||"principal"},"post",{scale:.8})}
+function setKind(k){if(k===cur.kind)return;const pt=P().pt;cur=newDoc(k,pt);makeVariants(false);buildAll();msg("")}
+
+$("kinds").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setKind(b.dataset.k)});
+$("fmts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur.fmt=b.dataset.f;buildFmts();buildDl();renderAll()});
+$("addPage").onclick=()=>{const p=newPage($("addType").value,cur.pages.length);cur.pages.splice(cur.sel+1,0,p);cur.sel++;makeVariants(false);buildAll();$("strip").children[cur.sel]&&$("strip").children[cur.sel].scrollIntoView({block:"nearest",inline:"nearest"})};
+$("delPage").onclick=()=>{if(cur.pages.length<2)return;cur.pages.splice(cur.sel,1);cur.sel=Math.max(0,cur.sel-1);makeVariants(false);buildAll()};
+$("movL").onclick=()=>{const i=cur.sel;if(i<1)return;[cur.pages[i-1],cur.pages[i]]=[cur.pages[i],cur.pages[i-1]];cur.sel--;buildAll()};
+$("movR").onclick=()=>{const i=cur.sel;if(i>=cur.pages.length-1)return;[cur.pages[i+1],cur.pages[i]]=[cur.pages[i],cur.pages[i+1]];cur.sel++;buildAll()};
+$("surprise").onclick=()=>{makeVariants(true);const v=variants[Math.floor(rnd()*variants.length)];P().layout=v.layout;P().bg=v.bg;buildVars();renderAll();msg("Am amestecat așezările și culorile. Alege varianta care îți place.")};
+function msg(t){$("msg").textContent=t}
+
+/* ChatGPT */
+function promptText(){const pg=P(),t=PT[pg.pt],K=KINDS[cur.kind];const about=$("gAbout").value.trim()||"[scrie aici pe scurt despre ce e]";
+ const what=K.multi?"pagina "+(cur.sel+1)+" din "+cur.pages.length+" a unui material de tip „"+K.n+"” (pagina e de tip „"+t.n+"”)":"un material de tip „"+K.n+"”, varianta „"+t.n+"”";
+ const lines=t.f.filter(k=>k!=="photo").map(k=>k==="items"?"Punct 1: ...\nPunct 2: ...\nPunct 3: ...":F[k].p+": ... ("+F[k].n+")");
+ return "Scrie textele pentru "+what+", pentru afacerea mea, „"+(brand.name||"")+"”.\nDespre ce e: "+about+".\nTonul brandului: "+(brand.tone||"prietenos și clar")+".\nReguli: română corectă, cu diacritice; fără emoji; nu inventa cifre, prețuri, date, reduceri, nume sau rezultate pe care nu ți le-am dat.\nRăspunde exact în formatul de mai jos, fără alte explicații:\n\n"+lines.join("\n")}
+function updPrompt(){$("gPrompt").value=promptText()}
+$("gAbout").oninput=updPrompt;
+$("gCopy").onclick=async()=>{const t=promptText();$("gPrompt").value=t;try{await navigator.clipboard.writeText(t);$("gMsg").textContent="Promptul e copiat. Lipește-l în ChatGPT."}catch(e){$("gPrompt").select();$("gMsg").textContent="Nu am putut copia automat. Selectează textul de mai jos și copiază-l."}};
+$("gFill").onclick=()=>{const txt=$("gPaste").value;if(!txt.trim()){$("gMsg").textContent="Lipește întâi răspunsul lui ChatGPT.";return}
+ const pg=P(),t=PT[pg.pt];let n=0;const items=[];
+ for(const raw of txt.split("\n")){const line=raw.replace(/\*\*/g,"").trim();const mm=line.match(/^([^:]{2,30}):\s*(.+)$/);if(!mm)continue;const lab=mm[1].trim().toLowerCase(),val=mm[2].trim().replace(/^["„“]|["”]$/g,"");
+  if(/^punct/.test(lab)){items.push(val);continue}for(const k of t.f){if(F[k].p&&F[k].p.toLowerCase()===lab){pg.f[k]=val;n++}}}
+ if(items.length&&t.f.includes("items")){pg.f.items=items.slice(0,5).join("\n");n++}
+ if(!n){$("gMsg").textContent="N-am găsit câmpurile în răspuns. Verifică să înceapă cu „Titlu:”, „Text:” și așa mai departe.";return}
+ buildFields();renderAll();$("gMsg").textContent="Am completat "+n+(n===1?" câmp.":" câmpuri.")+" Verifică-le înainte să descarci."};
+
+/* files */
+function readFile(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)})}
+async function shrink(file,max,q){const src=await readFile(file);const im=await loadImg(src);if(!im)return src;const s=Math.min(1,max/Math.max(im.width,im.height));if(s===1&&file.size<2.5e6)return src;const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}
+async function saveFile(name,blob){if(downloads){try{await downloads.save({filename:name,data:blob});return"ok"}catch(e){return e&&e.code==="declined"?"declined":"fail"}}
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return"ok"}catch(e){return"fail"}}
+const slug=s=>String(s||"brand").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const baseName=()=>slug(brand.name)+"-"+slug(KINDS[cur.kind].n)+"-"+cur.fmt;
+function full(pg){const c=document.createElement("canvas");draw(c,pg,cur.fmt);return c}
+const toBlob=(c,t,q)=>new Promise(ok=>c.toBlob(ok,t,q));
+function lib1(src,name){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=()=>window[name]?ok(window[name]):no(new Error("load"));s.onerror=()=>{s.remove();no(new Error("load"))};document.head.appendChild(s)})}
+async function lib(srcs,name){if(window[name])return window[name];for(const u of srcs){try{return await lib1(u,name)}catch(e){}}throw new Error("load")}
+const LIBS={zip:[["https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js","https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"],"JSZip"],pdf:[["https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"],"jspdf"],ppt:[["https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js","https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"],"PptxGenJS"]};
+const failMsg=(e,what)=>msg(e&&e.message==="load"?"Nu am putut încărca componenta pentru "+what+". Reîncarcă pagina și încearcă din nou.":"Ceva n-a mers la pregătirea fișierului "+what+". Încearcă din nou.")
+function report(r,name){msg(r==="ok"?"Descărcat: "+name:r==="declined"?"Descărcare anulată.":"Nu s-a putut descărca aici. Deschide pagina în browser.")}
+async function exportPNG(){const name=baseName()+".png";report(await saveFile(name,await toBlob(full(P()),"image/png")),name)}
+async function exportZIP(){msg("Pregătesc imaginile…");try{const JSZip=await lib(...LIBS.zip);const z=new JSZip();for(let i=0;i<cur.pages.length;i++)z.file(baseName()+"-"+String(i+1).padStart(2,"0")+".png",await toBlob(full(cur.pages[i]),"image/png"));const name=baseName()+".zip";report(await saveFile(name,await z.generateAsync({type:"blob"})),name)}catch(e){failMsg(e,"arhivă")}}
+async function exportPDF(){msg("Pregătesc PDF-ul…");try{const J=await lib(...LIBS.pdf);const Fm=FMTS[cur.fmt];let w,h,unit;
+ if(Fm.mm){unit="mm";w=Fm.mm[0]+6;h=Fm.mm[1]+6}else{unit="pt";w=Fm.W*.75;h=Fm.H*.75}const o=w>h?"landscape":"portrait";
+ const doc=new J.jsPDF({orientation:o,unit,format:[w,h],compress:true});
+ for(let i=0;i<cur.pages.length;i++){if(i)doc.addPage([w,h],o);doc.addImage(full(cur.pages[i]).toDataURL("image/jpeg",.93),"JPEG",0,0,w,h,undefined,"FAST")}
+ const name=baseName()+(Fm.mm?"-tipar":"")+".pdf";report(await saveFile(name,doc.output("blob")),name)}catch(e){failMsg(e,"PDF")}}
+
+function hexA(c){c=String(c);if(c[0]==="#"){let h=c.slice(1);if(h.length===3)h=h.split("").map(x=>x+x).join("");return{hex:h.toUpperCase(),a:1}}const m=c.match(/rgba?\(([^)]+)\)/);if(m){const p=m[1].split(",").map(Number);return{hex:p.slice(0,3).map(v=>Math.round(v).toString(16).padStart(2,"0")).join("").toUpperCase(),a:p[3]==null?1:p[3]}}return{hex:"000000",a:1}}
+function groupRecs(recs){const out=[];for(const r of recs){const fm=r.font.match(/^(.*?)([\d.]+)px\s+(.+)$/);if(!fm)continue;const pre=fm[1],wn=pre.match(/\b(\d{3})\b/),wt=wn?+wn[1]:/bold/.test(pre)?700:400,size=+fm[2],fam=fm[3].split(",")[0].replace(/["']/g,"").trim(),col=hexA(r.fill);const a=col.a*(r.alpha==null?1:r.alpha);
+  const g=out[out.length-1];if(g&&g.font===r.font&&g.fill===r.fill&&g.align===r.align&&g.base===r.base&&Math.abs(g.x-r.x)<1){const dy=r.y-g.ly;if(dy>size*.8&&dy<size*2){g.lines.push(r.s);g.step=dy;g.ly=r.y;g.w=Math.max(g.w,r.w);continue}}
+  out.push({lines:[r.s],x:r.x,y:r.y,ly:r.y,w:r.w,font:r.font,fill:r.fill,align:r.align,base:r.base,wt,size,fam,hex:col.hex,a,step:size*1.15})}
+ return out.map(g=>{const w=g.w*1.06+g.size*.3,left=g.align==="center"?g.x-w/2:g.align==="right"||g.align==="end"?g.x-w:g.x;const top=g.base==="middle"?g.y-g.step/2:g.y-g.step*.8;return Object.assign(g,{left,top,bw:w,bh:g.step*g.lines.length+g.size*.2})})}
+async function exportPPTX(){msg("Pregătesc fișierul PowerPoint…");try{const PG=await lib(...LIBS.ppt);const pptx=new PG();pptx.layout="LAYOUT_WIDE";const Fm=FMTS[cur.fmt],inch=13.333/Fm.W,pt=inch*72;
+ for(const pg of cur.pages){const recs=[],c=document.createElement("canvas");draw(c,pg,cur.fmt,{collect:recs});const sl=pptx.addSlide();sl.addImage({data:c.toDataURL("image/png"),x:0,y:0,w:13.333,h:7.5});
+  for(const g of groupRecs(recs))sl.addText(g.lines.join("\n"),{x:Math.max(0,g.left*inch),y:Math.max(0,g.top*inch),w:g.bw*inch,h:g.bh*inch,fontFace:g.fam,fontSize:Math.round(g.size*pt*10)/10,color:g.hex,bold:g.wt>=600,align:g.align==="end"?"right":g.align==="start"?"left":g.align,valign:"top",margin:0,lineSpacing:Math.round(g.step*pt*10)/10,wrap:false,transparency:g.a<1?Math.round((1-g.a)*100):0})}
+ const name=baseName()+".pptx";report(await saveFile(name,await pptx.write({outputType:"blob"})),name)}catch(e){failMsg(e,"PowerPoint")}}
+
+/* setup wizard */
+const PALS=[["Mov și lime","#6E0381","#42175B","#C6FF00","#FFFFFF"],["Albastru de încredere","#1F4E9C","#0F2747","#F2B705","#FFFFFF"],["Verde natural","#2F6B4F","#173628","#E9C46A","#FFFDF7"],["Teracotă caldă","#C4572F","#4A2216","#F4D35E","#FFF8F0"],["Roz modern","#D6336C","#3B0A1F","#FFD43B","#FFFFFF"],["Negru elegant","#1A1A1A","#000000","#C9A227","#F7F5F0"]];
+const PAIRS=[["Modern","Inter","Inter"],["Prietenos","Poppins","Nunito"],["Elegant","Playfair Display","Lora"],["Clasic","Merriweather","Open Sans"],["Puternic","Archivo","Work Sans"],["Sigur","Montserrat","Open Sans"]];
+const TONES=["cald și prietenos","profesionist și sobru","energic și direct","calm și empatic"];
+let wStep=0;
+const toHex=a=>"#"+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("").toUpperCase();
+const mix=(h,k,t)=>{const a=rgb(h),b=rgb(k);return toHex(a.map((v,i)=>v+(b[i]-v)*t))};
+function paletteFrom(im){const n=80,s=n/Math.max(im.width,im.height),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));const x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data;const B=new Map();
+ for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;const r=d[i],g=d[i+1],b=d[i+2];if(Math.min(r,g,b)>232)continue;const k=(r>>4)+","+(g>>4)+","+(b>>4);const e=B.get(k)||{n:0,r:0,g:0,b:0};e.n++;e.r+=r;e.g+=g;e.b+=b;B.set(k,e)}
+ const cols=[...B.values()].sort((a,b)=>b.n-a.n).map(e=>({c:[e.r/e.n,e.g/e.n,e.b/e.n],n:e.n}));const picks=[];for(const e of cols){if(picks.every(p=>Math.hypot(...p.c.map((v,i)=>v-e.c[i]))>70))picks.push(e);if(picks.length>=6)break}
+ if(!picks.length)return null;const chroma=c=>Math.max(...c)-Math.min(...c);const hx=p=>toHex(p.c);
+ const prim=picks.slice(0,5).filter(p=>{const l=lum(hx(p));return l>.02&&l<.7}).sort((a,b)=>b.n*(.4+chroma(b.c)/255)-a.n*(.4+chroma(a.c)/255))[0]||picks[0];const P0=hx(prim);
+ const darkP=picks.filter(p=>lum(hx(p))<.06&&p!==prim)[0];const D0=darkP?hx(darkP):mix(P0,"#000000",.55);
+ const acc=picks.filter(p=>p!==prim&&p!==darkP&&chroma(p.c)>50).sort((a,b)=>cr(hx(b),P0)-cr(hx(a),P0))[0];const A0=acc&&cr(hx(acc),P0)>=1.8?hx(acc):(lum(P0)>.3?D0:mix(P0,"#ffffff",.72));
+ return{primary:P0,dark:D0,accent:A0,light:"#FFFFFF"}}
+function wPrev(){if($("p-start").hidden)return;draw($("wPost"),{pt:"anunt",f:PT.anunt.ex,layout:"bloc",bg:"principal"},"post",{scale:.5});draw($("wCard"),{pt:"fata",f:{tagline:brand.tagline},layout:"cvfata",bg:"principal"},"cv",{scale:.5})}
+function wField(box,id,label,key,ph){box.appendChild(el("label",{for:id},label));const i=el("input",{type:"text",id});if(ph)i.placeholder=ph;i.value=brand[key]||"";i.oninput=()=>{brand[key]=i.value;saveBrand();wPrev()};box.appendChild(i);return i}
+function setColors(p){brand.primary=p.primary;brand.dark=p.dark;brand.accent=p.accent;brand.light=p.light;saveBrand();renderW()}
+function renderW(){const box=$("wBody");box.innerHTML="";$("wMsg").textContent="";$("wStep").textContent="Pasul "+(wStep+1)+" din 4";$("wBar").style.width=(wStep+1)*25+"%";$("wBack").hidden=wStep===0;$("wNext").textContent=wStep===3?"Gata, hai să creez":"Continuă";
+ if(wStep===0){$("wTitle").textContent="Hai să-ți pregătim brandul";box.appendChild(el("p",{class:"hint"},"Durează cam două minute. Poți schimba orice mai târziu, din „Brandul meu”."));wField(box,"wName","Cum se numește afacerea ta?","name","ex.: Cofetăria Ana");wField(box,"wTag","Ce faci, pe scurt","tagline","ex.: Prăjituri de casă la comandă");wField(box,"wWeb","Site-ul tău (dacă ai)","web","ex.: cofetariaana.ro");setTimeout(()=>{const i=$("wName");if(i)i.focus()},0)}
+ else if(wStep===1){$("wTitle").textContent="Logo și culori";box.appendChild(el("label",{for:"wLogo"},"Încarcă logo-ul (dacă ai)"));const w=el("div",{class:"photo"});const inp=el("input",{type:"file",id:"wLogo",accept:"image/png,image/jpeg,image/webp,image/svg+xml"});w.appendChild(inp);if(logoImg){const im=el("img",{alt:"Logo"});im.src=brand.logo;w.appendChild(im);const del=el("button",{type:"button",class:"small"},"Scoate logo-ul");del.onclick=async()=>{await setLogo("");renderW()};w.appendChild(del)}box.appendChild(w);
+  inp.onchange=async e=>{const f=e.target.files[0];if(!f)return;await setLogo(f.type==="image/svg+xml"?await readFile(f):await shrink(f,1600,.95));const p=logoImg&&paletteFrom(logoImg);if(p){setColors(p);$("wMsg").textContent="Am luat culorile din logo. Le poți ajusta mai jos."}else renderW()};
+  box.appendChild(el("label",{},"Culorile tale"));const cc=el("div",{class:"colors"});for(const[k,n]of[["primary","Principală"],["dark","Închisă"],["accent","Accent"],["light","Deschisă"]]){const d=el("div");const ci=el("input",{type:"color","aria-label":"Culoarea "+n.toLowerCase()});ci.value=brand[k];ci.oninput=()=>{brand[k]=ci.value;saveBrand();wPrev()};d.appendChild(ci);d.appendChild(document.createTextNode(n));cc.appendChild(d)}box.appendChild(cc);
+  box.appendChild(el("label",{},logoImg?"Sau alege o paletă gata făcută":"N-ai logo? Alege o paletă"));const pal=el("div",{class:"pal"});for(const p of PALS){const b=el("button",{type:"button","aria-pressed":String(brand.primary.toUpperCase()===p[1])});const sw=el("span",{class:"sw"});for(const c of p.slice(1)){const i=el("i");i.style.background=c;sw.appendChild(i)}b.appendChild(sw);b.appendChild(document.createTextNode(p[0]));b.onclick=()=>setColors({primary:p[1],dark:p[2],accent:p[3],light:p[4]});pal.appendChild(b)}box.appendChild(pal)}
+ else if(wStep===2){$("wTitle").textContent="Stilul literelor";box.appendChild(el("p",{class:"hint"},"Alege perechea care seamănă cel mai mult cu felul în care vrei să arate afacerea ta."));const g=el("div",{class:"fpair"});
+  for(const p of PAIRS){loadFont(p[1]);loadFont(p[2]);const b=el("button",{type:"button","aria-pressed":String(brand.fTitle===p[1]&&brand.fBody===p[2])});b.appendChild(el("em",{},p[0]));const t=el("b",{},brand.name||"Numele afacerii");t.style.fontFamily='"'+p[1]+'", sans-serif';t.style.fontWeight=String(tw(p[1]));const s2=el("span",{},brand.tagline||"Așa arată textul obișnuit.");s2.style.fontFamily='"'+p[2]+'", sans-serif';b.append(t,s2);b.onclick=async()=>{brand.fTitle=p[1];brand.fBody=p[2];saveBrand();await Promise.all([loadFont(p[1]),loadFont(p[2])]);renderW()};g.appendChild(b)}box.appendChild(g)}
+ else{$("wTitle").textContent="Contact și ton";box.appendChild(el("p",{class:"hint"},"Apar pe cărțile de vizită, pe flyere și pe ultima pagină a prezentărilor. Lasă gol ce nu vrei să apară."));const two=el("div",{class:"two"});const a=el("div"),b2=el("div");two.append(a,b2);box.appendChild(two);wField(a,"wPhone","Telefon","phone","ex.: 0722 123 456");wField(b2,"wEmail","Email","email","ex.: salut@afacerea.ro");wField(box,"wAddr","Oraș sau adresă","addr","ex.: Constanța");
+  box.appendChild(el("label",{},"Cum vorbești cu clienții?"));const tn=el("div",{class:"tones"});for(const t of TONES){const b=el("button",{type:"button","aria-pressed":String(brand.tone===t)},t);b.onclick=()=>{brand.tone=t;saveBrand();renderW()};tn.appendChild(b)}box.appendChild(tn)}
+ wPrev()}
+function startWizard(fresh){if(fresh){const keep={logo:""};brand=Object.assign(JSON.parse(JSON.stringify(DEF)),{name:"",tagline:"",web:"",phone:"",email:"",addr:"",tone:""},keep);logoImg=null;saveBrand()}wStep=0;renderW()}
+$("wNext").onclick=async()=>{if(wStep===0&&!String(brand.name||"").trim()){$("wMsg").textContent="Scrie numele afacerii ca să continuăm.";return}if(wStep<3){wStep++;renderW();return}
+ try{localStorage.setItem("atelier-setup","1")}catch(e){}saveBrand();await initBrandUI();cur=newDoc("postare","anunt");makeVariants(false);location.hash="creeaza";msg("Gata! Brandul tău e pregătit. Alege ce vrei să faci.")};
+$("wBack").onclick=()=>{if(wStep>0){wStep--;renderW()}};
+$("wSkip").onclick=async()=>{brand=JSON.parse(JSON.stringify(DEF));saveBrand();try{localStorage.setItem("atelier-setup","1")}catch(e){}await initBrandUI();cur=newDoc("postare","anunt");makeVariants(false);location.hash="creeaza"};
+
+/* library */
+function thumb(){const c=document.createElement("canvas");draw(c,cur.pages[0],cur.fmt,{scale:scaleFor(cur.fmt,360)});return c.toDataURL("image/jpeg",.82)}
+$("saveLib").onclick=async()=>{const o={id:cur.id||("m"+Date.now()),kind:cur.kind,fmt:cur.fmt,pages:JSON.parse(JSON.stringify(cur.pages)),thumb:thumb(),at:Date.now()};cur.id=o.id;await DB.put(o);msg("Salvat în Materialele mele.")};
+const validMat=o=>o&&typeof o.id==="string"&&KINDS[o.kind]&&FMTS[o.fmt]&&Array.isArray(o.pages)&&o.pages.length&&o.pages.every(p=>p&&PT[p.pt]&&typeof p.f==="object");
+async function buildLib(){const box=$("lib");box.innerHTML="";const all=(await DB.all()).filter(validMat).sort((a,b)=>b.at-a.at);
+ if(!all.length){box.appendChild(el("div",{class:"empty"},"Încă n-ai salvat nimic. Creează un material și apasă „Salvează”."));return}
+ for(const o of all){const it=el("div",{class:"item"}),th=el("div",{class:"th"}),im=el("img",{alt:""});if(/^data:image\//.test(o.thumb||""))im.src=o.thumb;th.appendChild(im);it.appendChild(th);
+  const meta=el("div",{class:"meta"}),f0=o.pages[0].f;meta.appendChild(el("b",{},String(f0.title||f0.quote||f0.tagline||KINDS[o.kind].n).slice(0,60)));meta.appendChild(el("span",{},KINDS[o.kind].n+(o.pages.length>1?" · "+o.pages.length+" pagini":"")+" · "+new Date(o.at).toLocaleDateString("ro-RO")));it.appendChild(meta);
+  const row=el("div",{class:"row"}),op=el("button",{type:"button",class:"small main"},"Deschide"),du=el("button",{type:"button",class:"small"},"Duplică"),de=el("button",{type:"button",class:"small"},"Șterge");
+  op.onclick=()=>openMat(o,false);du.onclick=()=>openMat(o,true);de.onclick=async()=>{if(de.dataset.sure){await DB.del(o.id);buildLib()}else{de.dataset.sure="1";de.textContent="Sigur? Apasă iar"}};
+  row.append(op,du,de);it.appendChild(row);box.appendChild(it)}}
+async function openMat(o,dup){cur={id:dup?null:o.id,kind:o.kind,fmt:o.fmt,pages:JSON.parse(JSON.stringify(o.pages)),sel:0};await Promise.all(cur.pages.map(p=>loadImg(p.photo)));makeVariants(false);location.hash="creeaza";buildAll();msg(dup?"Copie nouă. Modific-o și salveaz-o.":"")}
+$("bkOut").onclick=async()=>{const data={app:"atelierul-de-brand",v:3,brand,materials:await DB.all()};const r=await saveFile("backup-atelier-"+new Date().toISOString().slice(0,10)+".json",new Blob([JSON.stringify(data)],{type:"application/json"}));$("bkMsg").textContent=r==="ok"?"Backup descărcat.":r==="declined"?"Descărcare anulată.":"Nu s-a putut descărca aici."};
+$("bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||d.app!=="atelierul-de-brand")throw 0;
+ if(d.brand&&typeof d.brand==="object"){for(const k of Object.keys(DEF))if(d.brand[k]!=null&&typeof d.brand[k]===typeof DEF[k])brand[k]=d.brand[k];saveBrand()}
+ let n=0;for(const o of d.materials||[]){if(validMat(o)){await DB.put(o);n++}}await initBrandUI();buildLib();$("bkMsg").textContent="Am încărcat brandul și "+n+" materiale."}catch(err){$("bkMsg").textContent="Fișierul nu pare un backup al Atelierului."}e.target.value=""};
+
+/* brand page */
+const BIND=[["bName","name"],["cPrimary","primary"],["cDark","dark"],["cAccent","accent"],["cLight","light"],["fTitle","fTitle"],["fBody","fBody"],["bTone","tone"],["rRound","round"],["rDeco","deco"],["bPhone","phone"],["bEmail","email"],["bWeb","web"],["bAddr","addr"],["bTag","tagline"]];
+$("fTitle").innerHTML=$("fBody").innerHTML=FONTS.map(f=>"<option>"+f[0]+"</option>").join("");
+$("bgRules").innerHTML=Object.entries(BGS).map(([k,n])=>'<label><input type="checkbox" value="'+k+'">'+n+"</label>").join("");
+for(const[id,k]of BIND)$(id).addEventListener("input",async()=>{brand[k]=$(id).value;saveBrand();if(k==="fTitle"||k==="fBody")await loadFont(brand[k]);schedule()});
+$("bgRules").addEventListener("change",()=>{const v=[...$("bgRules").querySelectorAll("input:checked")].map(i=>i.value);if(!v.length){$("bgRules").querySelector("input").checked=true;v.push("principal")}brand.bgs=v;saveBrand();makeVariants(false);buildVars();schedule()});
+async function setLogo(src){brand.logo=src||"";saveBrand();logoImg=await loadImg(brand.logo);$("logoPrev").hidden=$("logoDel").hidden=!logoImg;if(logoImg)$("logoPrev").src=brand.logo;schedule()}
+$("logoIn").onchange=async e=>{const f=e.target.files[0];if(f)setLogo(f.type==="image/svg+xml"?await readFile(f):await shrink(f,1600,.95))};
+$("logoDel").onclick=()=>{$("logoIn").value="";setLogo("")};
+$("bReset").onclick=async()=>{if(!$("bReset").dataset.sure){$("bReset").dataset.sure="1";$("bReset").textContent="Sigur? Apasă iar";return}delete $("bReset").dataset.sure;$("bReset").textContent="Revino la brandul de exemplu";brand=JSON.parse(JSON.stringify(DEF));saveBrand();await initBrandUI()};
+$("bNew").onclick=()=>{const b=$("bNew");if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Sigur? Apasă iar";return}delete b.dataset.sure;b.textContent="Vezi aplicația ca un utilizator nou";try{localStorage.removeItem("atelier-setup");localStorage.removeItem("atelier-brand")}catch(e){}location.hash="start"};
+async function initBrandUI(){for(const[id,k]of BIND)$(id).value=brand[k]==null?"":brand[k];for(const i of $("bgRules").querySelectorAll("input"))i.checked=brand.bgs.includes(i.value);await Promise.all([loadFont(brand.fTitle),loadFont(brand.fBody)]);await setLogo(brand.logo)}
+
+/* routing */
+function route(){const p=(location.hash||"#creeaza").slice(1);const page=["start","creeaza","materiale","brand"].includes(p)?p:"creeaza";for(const s of["start","creeaza","materiale","brand"])$("p-"+s).hidden=s!==page;if(page==="start"){startWizard(!wasSetup());}for(const a of document.querySelectorAll("nav a"))a.setAttribute("aria-current",a.dataset.p===page?"page":"false");if(page==="materiale")buildLib();if(page==="brand")drawBrandPrev();if(page==="creeaza"){buildAll()}}
+window.addEventListener("hashchange",route);
+
+/* start */
+function wasSetup(){try{return !!localStorage.getItem("atelier-setup")}catch(e){return false}}
+let firstRun=false;try{firstRun=!localStorage.getItem("atelier-setup")&&!localStorage.getItem("atelier-brand")}catch(e){firstRun=true}
+if(firstRun&&!location.hash)history.replaceState(null,"","#start");
+makeVariants(false);buildAll();route();
+(async()=>{await DB.open();await initBrandUI();renderAll();wPrev();if(window.claude&&window.claude.use){downloads=await window.claude.use("downloads")}})();
+}
+</script>
+</body>
+</html>
