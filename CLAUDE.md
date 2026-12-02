@@ -1,6 +1,6 @@
 # Atelierul de brand
 
-Aplicație web în română prin care antreprenorii non-tehnici își fac singuri materiale de brand: postări, carusele, coperte, prezentări, flyere, broșuri și cărți de vizită. Omul își completează brandul o singură dată, alege ce vrea să facă, scrie textele și descarcă fișierul gata de postat sau de tipărit.
+Aplicație web în română prin care antreprenorii non-tehnici își fac singuri materiale de brand: postări, poze de profil, carusele, coperte (Facebook, LinkedIn, YouTube), prezentări, flyere, broșuri și cărți de vizită. Omul își completează brandul o singură dată, alege ce vrea să facă, scrie textele și descarcă fișierul gata de postat sau de tipărit.
 
 Proprietar: Maria Cîlea, Digital Insight SRL (marketer). Răspunde-i în română, cu explicații simple, pas cu pas.
 
@@ -26,11 +26,13 @@ Proprietar: Maria Cîlea, Digital Insight SRL (marketer). Răspunde-i în român
 - Un singur fișier: `index.html` (HTML, CSS și JS în același fișier, fără build).
 - Materialele se desenează pe `<canvas>` la dimensiunea reală de export. Funcția centrală e `draw(canvas, pagina, format, {scale, guides, collect})`.
 - Modelul de date:
-  - `KINDS`: ce face omul (postare, copertă, carusel, prezentare, flyer, broșură, carte de vizită), cu formatele și tipurile de pagini permise.
-  - `PT`: tipurile de pagini (anunț, ofertă, eveniment, citat, listă, cu poză, copertă, secțiune, text, contact, față, verso), fiecare cu câmpuri, așezări și un exemplu.
+  - `KINDS`: ce face omul (postare, poză de profil, copertă, carusel, prezentare, flyer, broșură, carte de vizită), cu formatele și tipurile de pagini permise.
+  - `PT`: tipurile de pagini (anunț, ofertă, eveniment, citat, listă, cu poză, copertă, secțiune, text, contact, față, verso, poză de profil cu logo sau cu poză), fiecare cu câmpuri, așezări și un exemplu.
   - `FMTS`: dimensiuni. Printul e în mm la 300 dpi, cu 3 mm de tăiere pe fiecare margine.
   - Un material: `{kind, fmt, pages:[{pt, layout, bg, f, photo}], sel}`.
-- Așezările (`layout`) sunt ramuri în `draw`: bloc, impartit, cadru, banda, oferta, eveniment, citat, lista, lista2, foto, fotosplit, text, text2, contact, cvfata, cvfata2, cvverso, cvverso2.
+- Așezările (`layout`) sunt ramuri în `draw`: bloc, impartit, cadru, banda, oferta, eveniment, citat, lista, lista2, foto, fotosplit, text, text2, contact, cvfata, cvfata2, cvverso, cvverso2, avatar, avatar2, avatar3, avfoto, avfoto2.
+- Poza de profil (`avatar`): totul stă în cercul din mijloc, pentru că rețelele taie colțurile. În previzualizare, colțurile apar întunecate.
+- Coperta YouTube (`yt`, 2560 × 1440) se desenează prin `drawBand`: designul e pe banda vizibilă pe calculator (`ytb`, 2560 × 423), cu textul și logo-ul în zona sigură din mijloc (1235 × 338, prin `sx` și `mr`). Sus și jos, fundalul continuă (se vede doar pe televizor). `COVX` face ca poza din bandă să se potrivească cu poza din toată imaginea.
 - Culorile brandului: principală, închisă, accent, deschisă. `inkOn()` și `hiOn()` aleg automat culori lizibile.
 - Exporturi: PNG; ZIP (JSZip); PDF (jsPDF); PowerPoint editabil (PptxGenJS: imaginea de fundal desenată fără text, plus casete de text editabile, prin modul `collect` din `draw`). Bibliotecile se încarcă de pe jsDelivr, cu sursă de rezervă.
 - **Versiuni și conversie** (regulile din Notion, „REGULI PENTRU ACTUALIZARE PRODUS”):
