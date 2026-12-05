@@ -837,7 +837,7 @@ function recorder(ctx,R){const cv=ctx.canvas,dy=R.dy||0,o={},P={ops:[],p2:new Pa
  /* o bucată de imagine (poză, degrade), tăiată după forma în care stă */
  function pic(paint,box){let b=box;for(let c=clip;c;c=c.up){const q=c.b,x0=Math.max(b.x,q.x),y0=Math.max(b.y,q.y),x1=Math.min(b.x+b.w,q.x+q.w),y1=Math.min(b.y+b.h,q.y+q.h);b={x:x0,y:y0,w:x1-x0,h:y1-y0}}
   b={x:Math.max(0,b.x),y:Math.max(0,b.y),w:Math.min(R.W,b.x+b.w)-Math.max(0,b.x),h:Math.min(R.H,b.y+b.h)-Math.max(0,b.y)};if(!(b.w>=1&&b.h>=1))return;
-  const k=Math.min(1,(R.max||2400)/Math.max(b.w,b.h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(b.w*k));c.height=Math.max(1,Math.round(b.h*k));const x=c.getContext("2d");x.scale(k,k);x.translate(-b.x,-b.y);
+  const k=Math.min(1,(R.max||2400)/Math.max(b.w,b.h),Math.sqrt(16e6/(b.w*b.h))),c=document.createElement("canvas");c.width=Math.max(1,Math.round(b.w*k));c.height=Math.max(1,Math.round(b.h*k));const x=c.getContext("2d");x.scale(k,k);x.translate(-b.x,-b.y);
   const ch=[];for(let q=clip;q;q=q.up)ch.unshift(q);for(const q of ch)x.clip(q.p2);paint(x);
   const d=x.getImageData(0,0,c.width,c.height).data;let op=true;for(let i=3;i<d.length;i+=4*7)if(d[i]<255){op=false;break}
   R.items.push({t:"img",x:b.x,y:b.y,w:b.w,h:b.h,data:op?c.toDataURL("image/jpeg",.9):c.toDataURL("image/png")})}
@@ -854,7 +854,7 @@ function recorder(ctx,R){const cv=ctx.canvas,dy=R.dy||0,o={},P={ops:[],p2:new Pa
  ctx.drawImage=function(im){o.drawImage(...arguments);if(!on()||R.skip)return;const a=[...arguments];if(a.length!==5)return;const[,x,y,w,h]=a,ga=ctx.globalAlpha;
   pic(c=>{c.globalAlpha=ga;c.drawImage(im,x,y+dy,w,h)},{x,y:y+dy,w,h})};
  ctx.fillText=function(s,x,y,mw){if(!on())return o.fillText(...arguments);s=String(s);if(!s.trim())return;const w=ctx.measureText(s).width;
-  R.items.push({t:"text",s,x,y:y+dy,w:mw?Math.min(w,mw):w,font:ctx.font,fill:ctx.fillStyle,align:ctx.textAlign,base:ctx.textBaseline,alpha:ctx.globalAlpha,ls:parseFloat(ctx.letterSpacing)||0})}}
+  R.items.push({t:"text",s,x,y:y+dy,w:mw?Math.min(w,mw):w,mw:mw||0,font:ctx.font,fill:ctx.fillStyle,align:ctx.textAlign,base:ctx.textBaseline,alpha:ctx.globalAlpha,ls:parseFloat(ctx.letterSpacing)||0})}}
 
 /* variants */
 function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -956,10 +956,54 @@ const failMsg=(e,what)=>{lastErr=what+": "+String(e&&e.message||e||"").slice(0,1
 function report(r,name){if(r==="fail"){lastErr="descărcare: "+name;msgHelp("Nu s-a putut descărca aici. Deschide pagina în browser.","descarc");return}msg(r==="ok"?"Descărcat: "+name:"Descărcare anulată.")}
 async function exportPNG(){const name=baseName()+".png";report(await saveFile(name,await toBlob(full(P()),"image/png")),name)}
 async function exportZIP(){msg("Pregătesc imaginile…");try{const JSZip=await lib(...LIBS.zip);const z=new JSZip();for(let i=0;i<cur.pages.length;i++)z.file(baseName()+"-"+String(i+1).padStart(2,"0")+".png",await toBlob(full(cur.pages[i]),"image/png"));const name=baseName()+".zip";report(await saveFile(name,await z.generateAsync({type:"blob"})),name)}catch(e){failMsg(e,"arhivă")}}
-async function exportPDF(){msg("Pregătesc PDF-ul…");try{const J=await lib(...LIBS.pdf);const Fm=FMTS[cur.fmt];let w,h,unit;
- if(Fm.mm){unit="mm";w=Fm.mm[0]+6;h=Fm.mm[1]+6}else{unit="pt";w=Fm.W*.75;h=Fm.H*.75}const o=w>h?"landscape":"portrait";
- const doc=new J.jsPDF({orientation:o,unit,format:[w,h],compress:true});
- for(let i=0;i<cur.pages.length;i++){if(i)doc.addPage([w,h],o);doc.addImage(full(cur.pages[i]).toDataURL("image/jpeg",.93),"JPEG",0,0,w,h,undefined,"FAST")}
+/* PDF vectorial: fundalul și formele rămân forme, textele devin contururi (arată la fel la orice tipografie,
+   fără să depindă de fonturile ei), doar pozele și degradeurile sunt imagini, la mărimea chenarului lor.
+   Folosește același recorder ca PowerPoint. Dacă ceva nu merge (de exemplu, un font nu se găsește), PDF-ul se face ca înainte, din imagini. */
+const OT=[["https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js","https://unpkg.com/opentype.js@1.3.4/dist/opentype.min.js"],"opentype"];
+const FACES={};
+const fsSlug=f=>f.toLowerCase().replace(/\s+/g,"-");
+/* grosimea pe care o alege browserul dintre cele încărcate (regulile CSS) */
+function cssPick(want,avail){if(avail.includes(want))return want;const up=avail.filter(w=>w>want).sort((a,b)=>a-b),dn=avail.filter(w=>w<want).sort((a,b)=>b-a);
+ if(want===400&&avail.includes(500))return 500;if(want===500&&avail.includes(400))return 400;return(want>500?up.concat(dn):want<400?dn.concat(up):dn.concat(up))[0]||want}
+async function fontBuf(u){const r=await fetch(u);if(!r.ok)throw new Error("font");return r.arrayBuffer()}
+function getFaces(fam,wt){const avail=spec(fam).split(";").map(Number).filter(Boolean),w0=cssPick(wt,avail.length?avail:[400]),key=fam+"|"+w0;
+ return FACES[key]=FACES[key]||(async()=>{const ot=await lib(...OT),tries=[w0,...[400,500,600,700,800,900,300].sort((a,b)=>Math.abs(a-w0)-Math.abs(b-w0))].filter((v,i,a)=>a.indexOf(v)===i);
+  for(const w of tries){try{const out=[];for(const sub of["latin","latin-ext"]){const n=fsSlug(fam)+"-"+sub+"-"+w+"-normal.woff",path="@fontsource/"+fsSlug(fam)+"@5/files/"+n;let b;try{b=await fontBuf("https://cdn.jsdelivr.net/npm/"+path)}catch(e){b=await fontBuf("https://unpkg.com/"+path)}out.push(ot.parse(b))}return out}catch(e){}}
+  throw new Error("font "+fam)})()}
+function parseFont(f){const m=String(f).match(/^(.*?)([\d.]+)px\s+(.+)$/);if(!m)return null;const wn=m[1].match(/\b(\d{3})\b/);return{wt:wn?+wn[1]:/bold/.test(m[1])?700:400,size:+m[2],fam:m[3].split(",")[0].replace(/["']/g,"").trim()}}
+/* un text ca contur: litera cu litera, cu spațierea și strângerea pe care le face și canvas-ul */
+function pdfText(doc,faces,it,k){const F=parseFont(it.font),s=it.s,ls=it.ls||0,G=[];let adv=0,prev=null,pf=null;
+ for(const ch of s){const f=faces.find(x=>x.charToGlyphIndex(ch)>0);if(!f){adv+=F.size*.5+ls;prev=null;continue}const g=f.charToGlyph(ch),sc=F.size/f.unitsPerEm;
+  if(prev&&pf===f)adv+=f.getKerningValue(prev,g)*sc;G.push({f,g,x:adv});adv+=g.advanceWidth*sc+ls;prev=g;pf=f}
+ const W=Math.max(1,adv-ls),sx=it.mw&&W>it.mw?it.mw/W:1,ww=W*sx,x0=it.align==="center"?it.x-ww/2:it.align==="right"||it.align==="end"?it.x-ww:it.x;
+ const f0=faces[0],y0=it.base==="middle"?it.y+(f0.ascender+f0.descender)/2*F.size/f0.unitsPerEm:it.base==="top"?it.y+f0.ascender*F.size/f0.unitsPerEm:it.y;
+ let any=false;for(const q of G){const P=q.g.getPath(0,0,F.size,{},q.f),X=v=>(x0+(q.x+v)*sx)*k,Y=v=>(y0+v)*k;let cx=0,cy=0;
+  for(const c of P.commands){if(c.type==="M"){doc.moveTo(X(c.x),Y(c.y));cx=c.x;cy=c.y;any=true}else if(c.type==="L"){doc.lineTo(X(c.x),Y(c.y));cx=c.x;cy=c.y}
+   else if(c.type==="C"){doc.curveTo(X(c.x1),Y(c.y1),X(c.x2),Y(c.y2),X(c.x),Y(c.y));cx=c.x;cy=c.y}
+   else if(c.type==="Q"){doc.curveTo(X(cx+2/3*(c.x1-cx)),Y(cy+2/3*(c.y1-cy)),X(c.x+2/3*(c.x1-c.x)),Y(c.y+2/3*(c.y1-c.y)),X(c.x),Y(c.y));cx=c.x;cy=c.y}
+   else if(c.type==="Z")doc.close()}}
+ if(any)doc.fill()}
+async function pdfPage(doc,items,k){const op=a=>doc.setGState(new doc.GState({opacity:a,"stroke-opacity":a}));
+ for(const it of items){
+  if(it.t==="img"){doc.addImage(it.data,/^data:image\/png/.test(it.data)?"PNG":"JPEG",it.x*k,it.y*k,it.w*k,it.h*k,undefined,"FAST");continue}
+  if(it.t==="text"){const F=parseFont(it.font);if(!F)continue;const faces=await getFaces(F.fam,F.wt),c=hexA(it.fill),a=c.a*(it.alpha==null?1:it.alpha);if(a<=0)continue;
+   doc.setFillColor("#"+c.hex);if(a<1)op(a);pdfText(doc,faces,it,k);if(a<1)op(1);continue}
+  const fl=it.fill,ln=it.line;if(fl&&fl.a<=0||!fl&&(!ln||ln.a<=0))continue;const a=fl?fl.a:ln.a,st=fl?"F":"S";
+  if(fl)doc.setFillColor("#"+fl.hex);else{doc.setDrawColor("#"+ln.hex);doc.setLineWidth(ln.w*k)}if(a<1)op(a);
+  if(it.k==="rect")doc.rect(it.x*k,it.y*k,it.w*k,it.h*k,st);
+  else if(it.k==="rr"){const r=Math.min(it.r,it.w/2,it.h/2)*k;doc.roundedRect(it.x*k,it.y*k,it.w*k,it.h*k,r,r,st)}
+  else if(it.k==="ellipse")doc.ellipse((it.x+it.w/2)*k,(it.y+it.h/2)*k,it.w/2*k,it.h/2*k,st);
+  else{let open=false;for(const q of it.pts){if(q.close){doc.close();open=false}else if(q.moveTo||!open){doc.moveTo(q.x*k,q.y*k);open=true}else doc.lineTo(q.x*k,q.y*k)}fl?doc.fill():doc.stroke()}
+  if(a<1)op(1)}}
+async function pdfDoc(J,vec){const Fm=FMTS[cur.fmt];let w,h,unit;
+ if(Fm.mm){unit="mm";w=Fm.mm[0]+6;h=Fm.mm[1]+6}else{unit="pt";w=Fm.W*.75;h=Fm.H*.75}const o=w>h?"landscape":"portrait",k=w/Fm.W;
+ const doc=new J.jsPDF({orientation:o,unit,format:[w,h],compress:true,putOnlyUsedFonts:true});
+ for(let i=0;i<cur.pages.length;i++){if(i)doc.addPage([w,h],o);
+  if(vec){const R={items:[],W:Fm.W,H:Fm.H,max:Math.max(Fm.W,Fm.H)};draw(document.createElement("canvas"),cur.pages[i],cur.fmt,{rec:R});await pdfPage(doc,R.items,k)}
+  else doc.addImage(full(cur.pages[i]).toDataURL("image/jpeg",.93),"JPEG",0,0,w,h,undefined,"FAST")}
+ return doc}
+async function exportPDF(){msg("Pregătesc PDF-ul…");try{const J=await lib(...LIBS.pdf),Fm=FMTS[cur.fmt];let doc;
+ try{doc=await pdfDoc(J,true)}catch(e){lastErr="PDF vectorial: "+String(e&&e.message||e).slice(0,120);doc=await pdfDoc(J,false)}
  const name=baseName()+(Fm.mm?"-tipar":"")+".pdf";report(await saveFile(name,doc.output("blob")),name)}catch(e){failMsg(e,"PDF")}}
 
 function hexA(c){c=String(c);if(c[0]==="#"){let h=c.slice(1);if(h.length===3)h=h.split("").map(x=>x+x).join("");return{hex:h.toUpperCase(),a:1}}const m=c.match(/rgba?\(([^)]+)\)/);if(m){const p=m[1].split(",").map(Number);return{hex:p.slice(0,3).map(v=>Math.round(v).toString(16).padStart(2,"0")).join("").toUpperCase(),a:p[3]==null?1:p[3]}}return{hex:"000000",a:1}}
