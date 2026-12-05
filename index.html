@@ -245,6 +245,7 @@ input[type=email]{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);bac
         <span id="dlBtns" class="row"></span>
       </div>
       <p class="msg" id="msg" role="status"></p>
+      <p class="hint" id="dlNote">Ai terminat? Descarcă materialul imediat. Fișierul descărcat rămâne la tine, orice s-ar întâmpla cu browserul.</p>
       <p class="hint more-line">Ai nevoie de ceva ce aplicația nu face? <a href="#servicii">Vezi ce pot face pentru tine →</a></p>
     </div>
   </div>
@@ -256,7 +257,7 @@ input[type=email]{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);bac
   <div class="lib" id="lib"></div>
   <div class="backup">
     <h3>Backup</h3>
-    <p class="hint">Materialele și brandul stau doar în acest browser. Descarcă din când în când un backup, ca să le poți muta pe alt calculator.</p>
+    <p class="hint">Materialele și brandul stau doar în acest browser. Ce ai terminat, descarcă imediat. Ca să muți brandul și materialele pe alt calculator, descarcă un backup.</p>
     <div class="row" style="margin-top:12px"><button id="bkOut">Descarcă backup</button><label class="row" style="margin:0;font-weight:600"><span>Încarcă backup</span><input type="file" id="bkIn" accept="application/json,.json"></label></div>
     <p class="msg" id="bkMsg"></p>
   </div>
@@ -966,7 +967,7 @@ $("wSkip").onclick=async()=>{brand=JSON.parse(JSON.stringify(DEF));saveBrand();t
 
 /* library */
 function thumb(){const c=document.createElement("canvas");draw(c,cur.pages[0],cur.fmt,{scale:scaleFor(cur.fmt,360)});return c.toDataURL("image/jpeg",.82)}
-$("saveLib").onclick=async()=>{const o={v:MAT_V,id:cur.id||("m"+Date.now()),kind:cur.kind,fmt:cur.fmt,pages:JSON.parse(JSON.stringify(cur.pages)),thumb:thumb(),at:Date.now()};cur.id=o.id;await DB.put(o);msg("Salvat în Materialele mele.")};
+$("saveLib").onclick=async()=>{const o={v:MAT_V,id:cur.id||("m"+Date.now()),kind:cur.kind,fmt:cur.fmt,pages:JSON.parse(JSON.stringify(cur.pages)),thumb:thumb(),at:Date.now()};cur.id=o.id;await DB.put(o);msg("Salvat în Materialele mele. Descarcă-l și acum, ca să-l ai sigur.")};
 const validMat=o=>o&&typeof o.id==="string"&&KINDS[o.kind]&&FMTS[o.fmt]&&Array.isArray(o.pages)&&o.pages.length&&o.pages.every(p=>p&&PT[p.pt]&&typeof p.f==="object");
 async function buildLib(){const box=$("lib");box.innerHTML="";const all=(await DB.all()).map(o=>tooNew(o)?o:upMat(o)).filter(validMat).sort((a,b)=>b.at-a.at);
  if(!all.length){box.appendChild(el("div",{class:"empty"},"Încă n-ai salvat nimic. Creează un material și apasă „Salvează”."));return}
