@@ -516,7 +516,7 @@ function dots(ctx,x,y,cols,rows,g,r,c){if(brand.deco==="fara"||brand.deco==="cer
   ctx.beginPath();ctx.arc(px,py,rr_,0,Math.PI*2);ctx.fill()}}
 /* COVX: la coperta YouTube, poza din bandă se potrivește cu poza din toată imaginea */
 let COVX=null;
-function cover(ctx,im,x,y,w,h){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();const vy=COVX?y-COVX.t:y,vh=COVX?h+COVX.t+COVX.b:h;const Rc=ctx.__rec;if(im){const r=Math.max(w/im.width,vh/im.height),iw=im.width*r,ih=im.height*r;ctx.drawImage(im,x+(w-iw)/2,vy+(vh-ih)/2,iw,ih)}else{if(Rc)Rc.pause++;ctx.fillStyle=brand.dark;ctx.fillRect(x,vy,w,vh);ctx.strokeStyle=rgba("#ffffff",.12);ctx.lineWidth=Math.max(w,vh)*.01;for(let i=-vh;i<w;i+=Math.max(w,vh)*.05){ctx.beginPath();ctx.moveTo(x+i,vy+vh);ctx.lineTo(x+i+vh,vy);ctx.stroke()}ctx.fillStyle=rgba("#ffffff",.7);ctx.font=font(600,Math.min(w,h)*.06,brand.fBody);ctx.textAlign="center";ctx.fillText("Adaugă o poză",w/h>2.2?x+w*.8:x+w/2,vy+vh/2);ctx.textAlign="left";if(Rc){Rc.pause--;Rc.snap(x,y,w,h)}}ctx.restore()}
+function cover(ctx,im,x,y,w,h){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();const vy=COVX?y-COVX.t:y,vh=COVX?h+COVX.t+COVX.b:h;const Rc=ctx.__rec;if(im){const r=Math.max(w/im.width,vh/im.height),iw=im.width*r,ih=im.height*r;ctx.drawImage(im,x+(w-iw)/2,vy+(vh-ih)/2,iw,ih)}else{if(Rc)Rc.pause++;ctx.fillStyle=brand.dark;ctx.fillRect(x,vy,w,vh);ctx.strokeStyle=rgba("#ffffff",.12);ctx.lineWidth=Math.max(w,vh)*.01;for(let i=-vh;i<w;i+=Math.max(w,vh)*.05){ctx.beginPath();ctx.moveTo(x+i,vy+vh);ctx.lineTo(x+i+vh,vy);ctx.stroke()}ctx.fillStyle=rgba("#ffffff",.7);ctx.font=font(600,Math.min(w,h)*.06,brand.fBody);ctx.textAlign="center";ctx.fillText("Adaugă o poză",w/h>2.2?x+w*.8:x+w/2,w/h>2.2?vy+vh/2:vy+vh*.3);ctx.textAlign="left";if(Rc){Rc.pause--;Rc.snap(x,y,w,h)}}ctx.restore()}
 function initials(n){const w=String(n||"").trim().split(/\s+/).filter(Boolean);return(w.length>1?w[0][0]+w[1][0]:(w[0]||"").slice(0,2)).toUpperCase()}
 function logo(ctx,x,y,h,bg,al,plate){if(RL.logo&&h>RL.logo){y+=(h-RL.logo)/2;h=RL.logo}
  if(logoImg){const r=logoImg.width/logoImg.height,w=Math.min(h*r,h*5),hh=w/r,lx=al==="center"?x-w/2:al==="right"?x-w:x;
@@ -526,11 +526,14 @@ function logo(ctx,x,y,h,bg,al,plate){if(RL.logo&&h>RL.logo){y+=(h-RL.logo)/2;h=R
  ctx.fillStyle=hiOn(bg);if(brand.round==="drept")ctx.fillRect(lx,y+h*.5-s*.24,s*.48,s*.48);else{ctx.beginPath();ctx.arc(lx+s*.24,y+h*.5,s*.24,0,Math.PI*2);ctx.fill()}
  ctx.fillStyle=inkOn(bg);ctx.textBaseline="middle";ctx.textAlign="left";ctx.fillText(t,lx+s*.75,y+h*.52);ctx.textBaseline="alphabetic"}
 function stack(ctx,box,items,o){
- const al=o.align||"left",gap=o.gap;const M=[];
- for(const it of items){if(!it||!it.s||!String(it.s).trim())continue;
-  if(it.k==="t"){const T=fit(ctx,it.s,it.fam,it.wt,box.w*(it.wf||1),box.h*it.hf,it.max,it.min,it.lh);M.push(Object.assign({},it,{T,h:T.L.length*T.s*it.lh}))}
-  else{ctx.font=font(it.wt||700,it.size,it.fam||brand.fBody);ctx.letterSpacing=it.ls?it.size*it.ls+"px":"0px";const w=Math.min(box.w,ctx.measureText(it.s).width+it.size*(it.pad||1.8));ctx.letterSpacing="0px";M.push(Object.assign({},it,{w,h:it.size*(it.hm||2.2)}))}}
- const total=M.reduce((a,p)=>a+p.h,0)+gap*Math.max(0,M.length-1);
+ const al=o.align||"left";let gap=o.gap,M,total;
+ /* dacă nu încape tot, micșorez treptat textele, eticheta, butonul și spațiile, ca nimic să nu iasă din pagină */
+ for(let k=1;;k*=.92){M=[];gap=o.gap*k;
+  for(const it0 of items){if(!it0||!it0.s||!String(it0.s).trim())continue;
+   if(it0.k==="t"){const it=it0,T=fit(ctx,it.s,it.fam,it.wt,box.w*(it.wf||1),box.h*it.hf*k,it.max*Math.max(k,.6),Math.max(it.min*Math.max(k,.75),Math.min(it.min,(it.fam===brand.fTitle?RL.tFloor:RL.bFloor)||0)),it.lh);M.push(Object.assign({},it,{T,h:T.L.length*T.s*it.lh}))}
+   else{const it=Object.assign({},it0,{size:it0.size*Math.max(k,.7)});ctx.font=font(it.wt||700,it.size,it.fam||brand.fBody);ctx.letterSpacing=it.ls?it.size*it.ls+"px":"0px";const w=Math.min(box.w,ctx.measureText(it.s).width+it.size*(it.pad||1.8));ctx.letterSpacing="0px";M.push(Object.assign(it,{w,h:it.size*(it.hm||2.2)}))}}
+  total=M.reduce((a,p)=>a+p.h,0)+gap*Math.max(0,M.length-1);if(total<=box.h+.5||k<.45)break}
+ if(total>box.h+.5&&window.__ovf)window.__ovf.push(Math.round(total-box.h));
  let y=o.anchor==="top"||total>box.h?box.y:o.anchor==="center"?box.y+(box.h-total)/2:box.y+box.h-total;const y0=y;
  const X=w=>al==="center"?box.x+(box.w-w)/2:box.x;
  for(const p of M){
