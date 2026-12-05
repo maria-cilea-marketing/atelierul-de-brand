@@ -463,7 +463,7 @@ details.hq[open]{border-color:var(--ink)}
     <p class="hint">Se deschide WhatsApp sau emailul, cu mesajul gata scris. Îl vezi înainte să-l trimiți. Dacă vrei, atașează și logo-ul.</p>
     <p class="msg" id="svMsg" role="status"></p>
   </div>
-  <p class="sv-sign">Maria Cîlea @ Digital Insight SRL · WhatsApp <a href="https://wa.me/40731722250" target="_blank" rel="noopener">0731 722 250</a> · <a href="mailto:mariacilea7@gmail.com">mariacilea7@gmail.com</a></p>
+  <p class="sv-sign">Maria Cîlea @ Digital Insight SRL · WhatsApp <a href="https://wa.me/40731722250" target="_blank" rel="noopener">0731 722 250</a> · <a href="mailto:contact@mediaproducts.net">contact@mediaproducts.net</a></p>
 </section>
 
 <script>
@@ -1144,7 +1144,7 @@ async function initBrandUI(){ensureFont(brand.fTitle);ensureFont(brand.fBody);fo
 
 
 /* Ai nevoie de mai mult? (serviciile Mariei) */
-const SV={wa:"40731722250",mail:"mariacilea7@gmail.com"};
+const SV={wa:"40731722250",mail:"contact@mediaproducts.net"}; /* copia pe adresa personală a Mariei se face prin redirecționare în căsuța contact@, nu prin BCC: un BCC pus în link s-ar vedea în emailul omului */
 let svReady=false;
 function svContact(){try{return JSON.parse(localStorage.getItem("atelier-contact")||"{}")||{}}catch(e){return{}}}
 function svSaveContact(){try{localStorage.setItem("atelier-contact",JSON.stringify({name:$("svName").value,email:$("svEmail").value}))}catch(e){}}
