@@ -500,7 +500,7 @@ function rgba(h,a){const[r,g,b]=rgb(h);return"rgba("+r+","+g+","+b+","+a+")"}
 function wrap(ctx,t,w){const out=[];for(const para of String(t).split("\n")){let line="";for(const word of para.split(/\s+/).filter(Boolean)){const tst=line?line+" "+word:word;if(ctx.measureText(tst).width<=w||!line)line=tst;else{out.push(line);line=word}}if(line)out.push(line)}return out}
 function fit(ctx,t,fam,wt,w,h,max,min,lh){for(let s=max;s>=min;s-=Math.max(1,s*.04)){ctx.font=font(wt,s,fam);const L=wrap(ctx,t,w);if(L.length*s*lh<=h&&!L.some(l=>ctx.measureText(l).width>w))return{L,s}}ctx.font=font(wt,min,fam);return{L:wrap(ctx,t,w),s:min}}
 function rad(h){return brand.round==="drept"?h*.08:h/2}
-function rr(ctx,x,y,w,h,r){r=Math.min(r,h/2,w/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function rr(ctx,x,y,w,h,r){r=Math.min(r,h/2,w/2);ctx.beginPath();if(ctx.__rec)ctx.__rec.rr={x,y,w,h,r};ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function rings(ctx,cx,cy,r,c,u){if(brand.deco==="fara"||brand.deco==="puncte")return;const st=brand.style,O=(k,a0,a1)=>{ctx.beginPath();ctx.arc(cx,cy,r*k,a0||0,a1||Math.PI*2);ctx.stroke()};ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineCap="round";
  if(st==="elegant"){ctx.lineWidth=u*.004;O(1);O(.84)}
  else if(st==="clasic"){ctx.lineWidth=u*.006;O(1);O(.92);O(.5)}
@@ -516,7 +516,7 @@ function dots(ctx,x,y,cols,rows,g,r,c){if(brand.deco==="fara"||brand.deco==="cer
   ctx.beginPath();ctx.arc(px,py,rr_,0,Math.PI*2);ctx.fill()}}
 /* COVX: la coperta YouTube, poza din bandă se potrivește cu poza din toată imaginea */
 let COVX=null;
-function cover(ctx,im,x,y,w,h){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();const vy=COVX?y-COVX.t:y,vh=COVX?h+COVX.t+COVX.b:h;if(im){const r=Math.max(w/im.width,vh/im.height),iw=im.width*r,ih=im.height*r;ctx.drawImage(im,x+(w-iw)/2,vy+(vh-ih)/2,iw,ih)}else{ctx.fillStyle=brand.dark;ctx.fillRect(x,vy,w,vh);ctx.strokeStyle=rgba("#ffffff",.12);ctx.lineWidth=Math.max(w,vh)*.01;for(let i=-vh;i<w;i+=Math.max(w,vh)*.05){ctx.beginPath();ctx.moveTo(x+i,vy+vh);ctx.lineTo(x+i+vh,vy);ctx.stroke()}ctx.fillStyle=rgba("#ffffff",.7);ctx.font=font(600,Math.min(w,h)*.06,brand.fBody);ctx.textAlign="center";ctx.fillText("Adaugă o poză",w/h>2.2?x+w*.8:x+w/2,vy+vh/2);ctx.textAlign="left"}ctx.restore()}
+function cover(ctx,im,x,y,w,h){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();const vy=COVX?y-COVX.t:y,vh=COVX?h+COVX.t+COVX.b:h;const Rc=ctx.__rec;if(im){const r=Math.max(w/im.width,vh/im.height),iw=im.width*r,ih=im.height*r;ctx.drawImage(im,x+(w-iw)/2,vy+(vh-ih)/2,iw,ih)}else{if(Rc)Rc.pause++;ctx.fillStyle=brand.dark;ctx.fillRect(x,vy,w,vh);ctx.strokeStyle=rgba("#ffffff",.12);ctx.lineWidth=Math.max(w,vh)*.01;for(let i=-vh;i<w;i+=Math.max(w,vh)*.05){ctx.beginPath();ctx.moveTo(x+i,vy+vh);ctx.lineTo(x+i+vh,vy);ctx.stroke()}ctx.fillStyle=rgba("#ffffff",.7);ctx.font=font(600,Math.min(w,h)*.06,brand.fBody);ctx.textAlign="center";ctx.fillText("Adaugă o poză",w/h>2.2?x+w*.8:x+w/2,vy+vh/2);ctx.textAlign="left";if(Rc){Rc.pause--;Rc.snap(x,y,w,h)}}ctx.restore()}
 function initials(n){const w=String(n||"").trim().split(/\s+/).filter(Boolean);return(w.length>1?w[0][0]+w[1][0]:(w[0]||"").slice(0,2)).toUpperCase()}
 function logo(ctx,x,y,h,bg,al,plate){if(RL.logo&&h>RL.logo){y+=(h-RL.logo)/2;h=RL.logo}
  if(logoImg){const r=logoImg.width/logoImg.height,w=Math.min(h*r,h*5),hh=w/r,lx=al==="center"?x-w/2:al==="right"?x-w:x;
@@ -577,7 +577,7 @@ function textCol(ctx,box,g,bg,u,o){const ink=inkOn(bg),hi=hiOn(bg),k=o.compact?.
 function draw(cv,pg,fmt,opt){
  opt=opt||{};const Fm=FMTS[fmt],W=Fm.W,H=Fm.H,b=Fm.bleed||0,sc=opt.scale||1;cv.width=Math.max(1,Math.round(W*sc));cv.height=Math.max(1,Math.round(H*sc));const ctx=cv.getContext("2d");ctx.setTransform(sc,0,0,sc,0,0);
  if(Fm.band)return drawBand(cv,ctx,pg,Fm,sc,opt);
- if(opt.collect){const Cl=opt.collect;ctx.fillText=function(s,x,y,mw){s=String(s);if(!s.trim())return;const w=ctx.measureText(s).width;Cl.push({s,x,y,w:mw?Math.min(w,mw):w,font:ctx.font,fill:ctx.fillStyle,align:ctx.textAlign,base:ctx.textBaseline,alpha:ctx.globalAlpha})}}
+ if(opt.rec)recorder(ctx,opt.rec);
  RL=rulesFor(fmt,pg.pt);
  /* margini: prezentarea 110 px în lateral și 80 sus/jos; story lasă 250 px liberi sus și jos (numele contului, butoanele);
     Facebook ține textul departe de margini, pentru că pe telefon se taie lateralele */
@@ -684,6 +684,7 @@ function draw(cv,pg,fmt,opt){
 function drawBand(cv,ctx,pg,Fm,sc,opt){
  const W=Fm.W,H=Fm.H,B=FMTS[Fm.band],y0=Math.round((H-B.H)/2),L=pg.layout,bg=bgHex(pg.bg),ph=img(pg.photo);
  const main=document.createElement("canvas"),plain=document.createElement("canvas");
+ if(opt.rec)return bandRec(cv,ctx,pg,Fm,B,y0,opt.rec);
  COVX={t:y0,b:H-B.H-y0};try{draw(main,pg,Fm.band,{scale:sc});const d0=brand.deco;brand.deco="fara";try{draw(plain,pg,Fm.band,{scale:sc})}finally{brand.deco=d0}}finally{COVX=null}
  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  if(L==="foto"){cover(ctx,ph,0,0,W,H);const g2=ctx.createLinearGradient(0,0,W*.75,0);g2.addColorStop(0,rgba(brand.dark,.9));g2.addColorStop(1,rgba(brand.dark,0));ctx.fillStyle=g2;ctx.fillRect(0,0,W,H)}
@@ -691,6 +692,76 @@ function drawBand(cv,ctx,pg,Fm,sc,opt){
  else{ctx.setTransform(1,0,0,1,0,0);const Y0=Math.round(y0*sc),Y1=Y0+main.height;ctx.drawImage(plain,0,0,plain.width,1,0,0,cv.width,Y0+1);ctx.drawImage(plain,0,plain.height-1,plain.width,1,0,Y1-1,cv.width,cv.height-Y1+1);ctx.setTransform(sc,0,0,sc,0,0)}
  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(main,0,Math.round(y0*sc));ctx.setTransform(sc,0,0,sc,0,0);
  if(opt.guides){ctx.save();ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillRect(0,0,W,y0);ctx.fillRect(0,y0+B.H,W,H-y0-B.H);const sw=1235,sh=338;ctx.setLineDash([24,18]);ctx.lineWidth=6;ctx.strokeStyle="rgba(255,0,90,.9)";ctx.strokeRect((W-sw)/2,(H-sh)/2,sw,sh);ctx.restore()}}
+
+/* coperta YouTube pentru PowerPoint: fundalul, apoi banda ca forme separate, mutată la locul ei */
+function bandRec(cv,ctx,pg,Fm,B,y0,R){const W=Fm.W,H=Fm.H,L=pg.layout,bg=bgHex(pg.bg),ph=img(pg.photo),foto=L==="foto"||L==="fotosplit";
+ recorder(ctx,R);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ if(L==="foto"){cover(ctx,ph,0,0,W,H);const g2=ctx.createLinearGradient(0,0,W*.75,0);g2.addColorStop(0,rgba(brand.dark,.9));g2.addColorStop(1,rgba(brand.dark,0));ctx.fillStyle=g2;ctx.fillRect(0,0,W,H)}
+ else if(L==="fotosplit"){const pw=W*.46;cover(ctx,ph,W-pw,0,pw,H)}
+ else{/* sus și jos fundalul continuă: se pune ca imagine doar dacă nu e o singură culoare */
+  const plain=document.createElement("canvas"),d0=brand.deco;brand.deco="fara";COVX={t:y0,b:H-B.H-y0};try{draw(plain,pg,Fm.band,{})}finally{brand.deco=d0;COVX=null}
+  /* rândul de sus (și de jos) al benzii se întinde până la margine: câteva culori întregi devin dreptunghiuri, altfel imagine */
+  const px=plain.getContext("2d"),hx=(d,i)=>"#"+[d[i],d[i+1],d[i+2]].map(v=>v.toString(16).padStart(2,"0")).join(""),strip=(sy,y,h)=>{const d=px.getImageData(0,sy,plain.width,1).data,runs=[];
+   for(let i=0;i<d.length;i+=4){const c=hx(d,i),r=runs[runs.length-1];if(r&&r.c===c)r.n++;else runs.push({c,s:i/4,n:1})}
+   if(runs.length<=6&&runs.every(r=>r.n>=8)){for(const r of runs)if(r.c.toLowerCase()!==String(bg).toLowerCase()){ctx.fillStyle=r.c;ctx.fillRect(r.s,y,r.n,h)}return}
+   R.pause++;ctx.drawImage(plain,0,sy,plain.width,1,0,y,W,h);R.pause--;R.snap(0,y,W,h)};
+  strip(0,0,y0+2);strip(plain.height-1,y0+B.H-2,H-y0-B.H+2)}
+ const R2=Object.assign({},R,{dy:y0,skip:foto,pause:0});COVX={t:y0,b:H-B.H-y0};try{draw(document.createElement("canvas"),pg,Fm.band,{rec:R2})}finally{COVX=null}}
+
+/* PowerPoint editabil: în modul „rec”, draw nu mai face o imagine, ci ține minte fiecare element, în ordinea desenării:
+   forme (dreptunghi, dreptunghi rotunjit, cerc, contur liber), texte și poze. Ce nu se poate face formă (umbrirea în degrade,
+   locul gol pentru poză) devine o imagine separată, tot editabilă (se poate muta, șterge sau înlocui). */
+function recorder(ctx,R){const cv=ctx.canvas,dy=R.dy||0,o={},P={ops:[],p2:new Path2D()};let clip=null;const st=[];
+ for(const k of["beginPath","moveTo","lineTo","arc","arcTo","rect","closePath","fill","stroke","fillRect","strokeRect","drawImage","clip","save","restore","fillText"])o[k]=ctx[k].bind(ctx);
+ ctx.__rec=R;R.pause=R.pause||0;
+ const on=()=>!R.pause,alpha=c=>{const h=hexA(c);return{hex:h.hex,a:h.a*ctx.globalAlpha}};
+ ctx.beginPath=function(){P.ops=[];P.p2=new Path2D();R.rr=null;o.beginPath()};
+ ctx.moveTo=function(x,y){P.ops.push(["M",x,y+dy]);P.p2.moveTo(x,y+dy);o.moveTo(x,y)};
+ ctx.lineTo=function(x,y){P.ops.push(["L",x,y+dy]);P.p2.lineTo(x,y+dy);o.lineTo(x,y)};
+ ctx.arc=function(x,y,r,a0,a1,ccw){P.ops.push(["A",x,y+dy,r,a0,a1,!!ccw]);P.p2.arc(x,y+dy,r,a0,a1,ccw);o.arc(x,y,r,a0,a1,ccw)};
+ ctx.arcTo=function(x1,y1,x2,y2,r){P.ops.push(["L",x1,y1+dy]);P.p2.arcTo(x1,y1+dy,x2,y2+dy,r);o.arcTo(x1,y1,x2,y2,r)};
+ ctx.rect=function(x,y,w,h){P.ops.push(["R",x,y+dy,w,h]);P.p2.rect(x,y+dy,w,h);o.rect(x,y,w,h)};
+ ctx.closePath=function(){P.ops.push(["Z"]);P.p2.closePath();o.closePath()};
+ ctx.save=function(){st.push(clip);o.save()};ctx.restore=function(){clip=st.length?st.pop():null;o.restore()};
+ ctx.clip=function(){clip={p2:P.p2,b:bounds(P.ops,0),up:clip};o.clip()};
+ /* cutia în care încape un contur */
+ function bounds(ops,lw){let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;const add=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
+  for(const q of ops){if(q[0]==="M"||q[0]==="L")add(q[1],q[2]);else if(q[0]==="R"){add(q[1],q[2]);add(q[1]+q[3],q[2]+q[4])}else if(q[0]==="A")for(const p of arcPts(q))add(p[0],p[1])}
+  return{x:x0-lw/2,y:y0-lw/2,w:x1-x0+lw,h:y1-y0+lw}}
+ function arcPts(q){const[,x,y,r,a0,a1,ccw]=q;let sw=a1-a0;if(!ccw&&sw<0)sw=sw%(2*Math.PI)+2*Math.PI;if(ccw&&sw>0)sw=sw%(2*Math.PI)-2*Math.PI;if(Math.abs(a1-a0)>=2*Math.PI-1e-6)sw=ccw?-2*Math.PI:2*Math.PI;
+  const n=Math.max(8,Math.ceil(Math.abs(sw)/(Math.PI/24))),out=[];for(let i=0;i<=n;i++){const t=a0+sw*i/n;out.push([x+r*Math.cos(t),y+r*Math.sin(t)])}return out}
+ function shape(fill,line){const ops=P.ops;if(!ops.length)return;const lw=line?line.w:0;let it;
+  if(R.rr&&ops.length&&ops[ops.length-1][0]==="Z"){const q=R.rr;it={k:"rr",x:q.x,y:q.y+dy,w:q.w,h:q.h,r:q.r}}
+  else if(ops.length===1&&ops[0][0]==="A"&&Math.abs(ops[0][5]-ops[0][4])>=2*Math.PI-1e-6){const[,x,y,r]=ops[0];it={k:"ellipse",x:x-r,y:y-r,w:2*r,h:2*r}}
+  else if(ops.length===1&&ops[0][0]==="R"){const[,x,y,w,h]=ops[0];it={k:"rect",x,y,w,h}}
+  else{const b=bounds(ops,0),pts=[];let open=true;
+   for(const q of ops){if(q[0]==="M"){pts.push({x:q[1],y:q[2],moveTo:true});open=false}else if(q[0]==="L"){pts.push({x:q[1],y:q[2],moveTo:open});open=false}
+    else if(q[0]==="A"){arcPts(q).forEach((p,i)=>pts.push({x:p[0],y:p[1],moveTo:open&&i===0}));open=false}
+    else if(q[0]==="R"){const[,x,y,w,h]=q;pts.push({x,y,moveTo:true},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h},{close:true});open=true}
+    else if(q[0]==="Z")pts.push({close:true})}
+   it={k:"path",x:b.x,y:b.y,w:Math.max(b.w,1),h:Math.max(b.h,1),pts}}
+  R.items.push(Object.assign(it,{t:"shape",fill,line}))}
+ /* o bucată de imagine (poză, degrade), tăiată după forma în care stă */
+ function pic(paint,box){let b=box;for(let c=clip;c;c=c.up){const q=c.b,x0=Math.max(b.x,q.x),y0=Math.max(b.y,q.y),x1=Math.min(b.x+b.w,q.x+q.w),y1=Math.min(b.y+b.h,q.y+q.h);b={x:x0,y:y0,w:x1-x0,h:y1-y0}}
+  b={x:Math.max(0,b.x),y:Math.max(0,b.y),w:Math.min(R.W,b.x+b.w)-Math.max(0,b.x),h:Math.min(R.H,b.y+b.h)-Math.max(0,b.y)};if(!(b.w>=1&&b.h>=1))return;
+  const k=Math.min(1,(R.max||2400)/Math.max(b.w,b.h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(b.w*k));c.height=Math.max(1,Math.round(b.h*k));const x=c.getContext("2d");x.scale(k,k);x.translate(-b.x,-b.y);
+  const ch=[];for(let q=clip;q;q=q.up)ch.unshift(q);for(const q of ch)x.clip(q.p2);paint(x);
+  const d=x.getImageData(0,0,c.width,c.height).data;let op=true;for(let i=3;i<d.length;i+=4*7)if(d[i]<255){op=false;break}
+  R.items.push({t:"img",x:b.x,y:b.y,w:b.w,h:b.h,data:op?c.toDataURL("image/jpeg",.9):c.toDataURL("image/png")})}
+ R.snap=(x,y,w,h)=>R.skip||pic(c=>c.drawImage(cv,x,y,w,h,x,y+dy,w,h),{x,y:y+dy,w,h});
+ const grad=f=>typeof f!=="string";
+ ctx.fill=function(){o.fill(...arguments);if(!on())return;
+  if(grad(ctx.fillStyle)){if(R.skip)return;const fs=ctx.fillStyle,ga=ctx.globalAlpha,p=P.p2;pic(c=>{c.globalAlpha=ga;c.fillStyle=fs;c.fill(p)},bounds(P.ops,0));return}
+  shape(alpha(ctx.fillStyle),null)};
+ ctx.stroke=function(){o.stroke(...arguments);if(!on())return;const c=alpha(ctx.strokeStyle);shape(null,{hex:c.hex,a:c.a,w:ctx.lineWidth})};
+ ctx.fillRect=function(x,y,w,h){o.fillRect(x,y,w,h);if(!on())return;
+  if(grad(ctx.fillStyle)){if(R.skip)return;const fs=ctx.fillStyle,ga=ctx.globalAlpha;pic(c=>{c.globalAlpha=ga;c.translate(0,dy);c.fillStyle=fs;c.fillRect(x,y,w,h)},{x,y:y+dy,w,h});return}
+  if(w<0){x+=w;w=-w}if(h<0){y+=h;h=-h}if(R.skip&&x<=0&&y<=0&&x+w>=cv.width&&y+h>=cv.height)return;R.items.push({t:"shape",k:"rect",x,y:y+dy,w,h,fill:alpha(ctx.fillStyle),line:null})};
+ ctx.strokeRect=function(x,y,w,h){o.strokeRect(x,y,w,h);if(!on())return;const c=alpha(ctx.strokeStyle);R.items.push({t:"shape",k:"rect",x,y:y+dy,w,h,fill:null,line:{hex:c.hex,a:c.a,w:ctx.lineWidth}})};
+ ctx.drawImage=function(im){o.drawImage(...arguments);if(!on()||R.skip)return;const a=[...arguments];if(a.length!==5)return;const[,x,y,w,h]=a,ga=ctx.globalAlpha;
+  pic(c=>{c.globalAlpha=ga;c.drawImage(im,x,y+dy,w,h)},{x,y:y+dy,w,h})};
+ ctx.fillText=function(s,x,y,mw){if(!on())return o.fillText(...arguments);s=String(s);if(!s.trim())return;const w=ctx.measureText(s).width;
+  R.items.push({t:"text",s,x,y:y+dy,w:mw?Math.min(w,mw):w,font:ctx.font,fill:ctx.fillStyle,align:ctx.textAlign,base:ctx.textBaseline,alpha:ctx.globalAlpha,ls:parseFloat(ctx.letterSpacing)||0})}}
 
 /* variants */
 function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -735,7 +806,9 @@ function buildDl(){const box=$("dlBtns");box.innerHTML="";const K=KINDS[cur.kind
  if(pr)add("Descarcă PDF pentru tipar",()=>exportPDF(),1);
  else if(cur.kind==="carusel"){add("Descarcă imaginile (ZIP)",()=>exportZIP(),1);add("PDF pentru LinkedIn",()=>exportPDF())}
  else if(cur.kind==="prezentare"){add("Descarcă PDF",()=>exportPDF(),1);add("PowerPoint editabil",()=>exportPPTX());add("Imaginile (ZIP)",()=>exportZIP())}
- else add("Descarcă PNG",()=>exportPNG(),1)}
+ else add("Descarcă PNG",()=>exportPNG(),1);
+ /* orice material se poate descărca în PowerPoint, cu toate elementele editabile */
+ if(cur.kind!=="prezentare")add("PowerPoint editabil",()=>exportPPTX())}
 function buildAll(){buildKinds();buildFmts();buildPType();buildFields();buildStrip();buildVars();buildDl();renderAll()}
 let pend=0;function schedule(){if(pend)return;pend=requestAnimationFrame(()=>{pend=0;renderAll()})}
 function renderAll(){if($("p-creeaza").hidden){drawBrandPrev();return}
@@ -796,12 +869,29 @@ async function exportPDF(){msg("Pregătesc PDF-ul…");try{const J=await lib(...
 
 function hexA(c){c=String(c);if(c[0]==="#"){let h=c.slice(1);if(h.length===3)h=h.split("").map(x=>x+x).join("");return{hex:h.toUpperCase(),a:1}}const m=c.match(/rgba?\(([^)]+)\)/);if(m){const p=m[1].split(",").map(Number);return{hex:p.slice(0,3).map(v=>Math.round(v).toString(16).padStart(2,"0")).join("").toUpperCase(),a:p[3]==null?1:p[3]}}return{hex:"000000",a:1}}
 function groupRecs(recs){const out=[];for(const r of recs){const fm=r.font.match(/^(.*?)([\d.]+)px\s+(.+)$/);if(!fm)continue;const pre=fm[1],wn=pre.match(/\b(\d{3})\b/),wt=wn?+wn[1]:/bold/.test(pre)?700:400,size=+fm[2],fam=fm[3].split(",")[0].replace(/["']/g,"").trim(),col=hexA(r.fill);const a=col.a*(r.alpha==null?1:r.alpha);
-  const g=out[out.length-1];if(g&&g.font===r.font&&g.fill===r.fill&&g.align===r.align&&g.base===r.base&&Math.abs(g.x-r.x)<1){const dy=r.y-g.ly;if(dy>size*.8&&dy<size*2){g.lines.push(r.s);g.step=dy;g.ly=r.y;g.w=Math.max(g.w,r.w);continue}}
-  out.push({lines:[r.s],x:r.x,y:r.y,ly:r.y,w:r.w,font:r.font,fill:r.fill,align:r.align,base:r.base,wt,size,fam,hex:col.hex,a,step:size*1.15})}
+  const g=out[out.length-1];if(g&&g.font===r.font&&g.fill===r.fill&&g.align===r.align&&g.base===r.base&&g.ls===r.ls&&Math.abs(g.x-r.x)<1){const dy=r.y-g.ly;if(dy>size*.8&&dy<size*2){g.lines.push(r.s);g.step=dy;g.ly=r.y;g.w=Math.max(g.w,r.w);continue}}
+  out.push({lines:[r.s],x:r.x,y:r.y,ly:r.y,w:r.w,font:r.font,fill:r.fill,align:r.align,base:r.base,ls:r.ls||0,wt,size,fam,hex:col.hex,a,step:size*1.15})}
  return out.map(g=>{const w=g.w*1.06+g.size*.3,left=g.align==="center"?g.x-w/2:g.align==="right"||g.align==="end"?g.x-w:g.x;const top=g.base==="middle"?g.y-g.step/2:g.y-g.step*.8;return Object.assign(g,{left,top,bw:w,bh:g.step*g.lines.length+g.size*.2})})}
-async function exportPPTX(){msg("Pregătesc fișierul PowerPoint…");try{const PG=await lib(...LIBS.ppt);const pptx=new PG();pptx.layout="LAYOUT_WIDE";const Fm=FMTS[cur.fmt],inch=13.333/Fm.W,pt=inch*72;
- for(const pg of cur.pages){const recs=[],c=document.createElement("canvas");draw(c,pg,cur.fmt,{collect:recs});const sl=pptx.addSlide();sl.addImage({data:c.toDataURL("image/png"),x:0,y:0,w:13.333,h:7.5});
-  for(const g of groupRecs(recs))sl.addText(g.lines.join("\n"),{x:Math.max(0,g.left*inch),y:Math.max(0,g.top*inch),w:g.bw*inch,h:g.bh*inch,fontFace:g.fam,fontSize:Math.round(g.size*pt*10)/10,color:g.hex,bold:g.wt>=600,align:g.align==="end"?"right":g.align==="start"?"left":g.align,valign:"top",margin:0,lineSpacing:Math.round(g.step*pt*10)/10,wrap:false,transparency:g.a<1?Math.round((1-g.a)*100):0})}
+/* fiecare element devine o formă separată în PowerPoint: se poate muta, colora, șterge sau înlocui.
+   Mărimea paginii e cea reală: ecranele la 144 px pe inch (16:9 = 13,33 × 7,5 inch), printul la 300 dpi, cu marginea de tăiere. */
+function pptSlide(sl,items,W,H,inch){const pt=inch*72,L=v=>Math.round(v*inch*1e4)/1e4,tr=a=>a<1?Math.round((1-Math.max(0,a))*100):0;let i=0;
+ const full=it=>it.t==="shape"&&it.k==="rect"&&it.fill&&!it.line&&it.fill.a>=.999&&it.x<=.5&&it.y<=.5&&it.x+it.w>=W-.5&&it.y+it.h>=H-.5;
+ while(i<items.length&&full(items[i])){sl.background={color:items[i].fill.hex};i++}
+ for(;i<items.length;i++){const it=items[i];
+  if(it.t==="text"){const run=[it];while(i+1<items.length&&items[i+1].t==="text")run.push(items[++i]);
+   for(const g of groupRecs(run))sl.addText(g.lines.join("\n"),{x:Math.max(0,L(g.left)),y:Math.max(0,L(g.top)),w:L(g.bw+g.ls*Math.max(...g.lines.map(s=>s.length))),h:L(g.bh),fontFace:g.fam,fontSize:Math.round(g.size*pt*10)/10,color:g.hex,bold:g.wt>=600,align:g.align==="end"?"right":g.align==="start"?"left":g.align,valign:"top",margin:0,lineSpacing:Math.round(g.step*pt*10)/10,wrap:false,charSpacing:g.ls?Math.round(g.ls*pt*10)/10:undefined,transparency:tr(g.a)});continue}
+  if(it.t==="img"){sl.addImage({data:it.data,x:L(it.x),y:L(it.y),w:L(it.w),h:L(it.h)});continue}
+  if(it.fill&&it.fill.a<=0||it.line&&it.line.a<=0&&!it.fill)continue;
+  const op={x:L(it.x),y:L(it.y),w:L(it.w),h:L(it.h)};
+  if(it.fill)op.fill={color:it.fill.hex,transparency:tr(it.fill.a)};
+  if(it.line)op.line={color:it.line.hex,width:Math.max(.25,Math.round(it.line.w*pt*100)/100),transparency:tr(it.line.a)};
+  if(it.k==="rr"){op.rectRadius=L(it.r);sl.addShape("roundRect",op)}
+  else if(it.k==="ellipse")sl.addShape("ellipse",op);
+  else if(it.k==="rect")sl.addShape("rect",op);
+  else{op.points=it.pts.map(p=>p.close?{close:true}:Object.assign({x:L(p.x-it.x),y:L(p.y-it.y)},p.moveTo?{moveTo:true}:{}));sl.addShape("custGeom",op)}}}
+function pptPages(PG){const Fm=FMTS[cur.fmt],inch=1/(Fm.mm?300:144),pptx=new PG();pptx.defineLayout({name:"ATELIER",width:Fm.W*inch,height:Fm.H*inch});pptx.layout="ATELIER";
+ for(const pg of cur.pages){const R={items:[],W:Fm.W,H:Fm.H};draw(document.createElement("canvas"),pg,cur.fmt,{rec:R});pptSlide(pptx.addSlide(),R.items,Fm.W,Fm.H,inch)}return pptx}
+async function exportPPTX(){msg("Pregătesc fișierul PowerPoint…");try{const PG=await lib(...LIBS.ppt);const pptx=pptPages(PG);
  const name=baseName()+".pptx";report(await saveFile(name,await pptx.write({outputType:"blob"})),name)}catch(e){failMsg(e,"PowerPoint")}}
 
 /* setup wizard */
