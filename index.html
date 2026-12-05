@@ -175,6 +175,21 @@ input[type=email]{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);bac
 .asteps svg{flex:none;width:30px;height:30px;margin-left:auto;color:var(--ink)}
 .amove{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px;justify-items:start}
 .amove[hidden]{display:none}
+/* Ai nevoie de ajutor? */
+.help{max-width:780px;margin:0 auto;display:grid;gap:14px}
+.help .tip{background:var(--note);border-radius:14px;padding:14px 16px;margin:0}
+.hgroup h3{margin:14px 0 6px}
+details.hq{border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--bg)}
+details.hq summary{padding:14px 16px;font-weight:600;cursor:pointer;list-style:none;display:flex;gap:12px;justify-content:space-between;align-items:center}
+details.hq summary::-webkit-details-marker{display:none}
+details.hq summary::after{content:"+";font-size:20px;line-height:1;color:var(--soft)}
+details.hq[open] summary::after{content:"−"}
+details.hq[open]{border-color:var(--ink)}
+.hbody{padding:0 16px 16px}
+.hbody ol{margin:0 0 12px;padding-left:22px}
+.hbody li{margin:6px 0}
+.hbody .row{gap:8px}
+.hother{border-top:1px solid var(--line);padding-top:16px;margin-top:8px;display:grid;gap:10px;justify-items:start}
 </style>
 </head>
 <body>
@@ -186,9 +201,25 @@ input[type=email]{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);bac
     <a href="#materiale" data-p="materiale">Materialele mele</a>
     <a href="#brand" data-p="brand">Brandul meu</a>
     <a href="#servicii" data-p="servicii">Ai nevoie de mai mult?</a>
+    <a href="#ajutor" data-p="ajutor">Ajutor</a>
     <button type="button" class="theme" id="theme"></button>
   </nav>
 </header>
+
+<section class="page" id="p-ajutor" aria-label="Ai nevoie de ajutor?" hidden>
+  <div class="help">
+    <h2>Ai nevoie de ajutor?</h2>
+    <p class="tip"><b>Un sfat important: descarcă fiecare material imediat ce l-ai terminat.</b> Brandul și materialele stau în browserul tău, iar browserul le poate șterge (de exemplu, când ștergi istoricul sau schimbi telefonul). Fișierele descărcate rămân la tine, orice s-ar întâmpla.</p>
+    <h3>Ce să faci atunci când…</h3>
+    <div id="helpList"></div>
+    <div class="hother">
+      <h3>Altă problemă?</h3>
+      <p class="hint">Scrie-i Mariei. Se deschide emailul tău, cu mesajul aproape gata: scrii doar ce s-a întâmplat și atașezi o captură de ecran.</p>
+      <button class="main" id="hReport">Raportează o problemă</button>
+    </div>
+    <p class="msg" id="hMsg" role="status"></p>
+  </div>
+</section>
 
 <section class="page" id="p-acasa" aria-label="Pune aplicația pe ecran" hidden>
   <div class="acasa">
@@ -890,6 +921,8 @@ $("movL").onclick=()=>{const i=cur.sel;if(i<1)return;[cur.pages[i-1],cur.pages[i
 $("movR").onclick=()=>{const i=cur.sel;if(i>=cur.pages.length-1)return;[cur.pages[i+1],cur.pages[i]]=[cur.pages[i],cur.pages[i+1]];cur.sel++;buildAll()};
 $("surprise").onclick=()=>{makeVariants(true);const v=variants[Math.floor(rnd()*variants.length)];P().layout=v.layout;P().bg=v.bg;buildVars();renderAll();msg("Iată alte variante. Alege-o pe cea care îți place.")};
 function msg(t){$("msg").textContent=t}
+/* mesaj de eroare cu link „Ce fac?” către problema potrivită din pagina de ajutor */
+function msgHelp(t,id){const m=$("msg");m.textContent=t+" ";m.appendChild(el("a",{href:"#ajutor-"+id},"Ce fac?"))}
 
 /* ChatGPT */
 function promptText(){const pg=P(),t=PT[pg.pt],K=KINDS[cur.kind];const about=$("gAbout").value.trim()||"[scrie aici pe scurt despre ce e]";
@@ -919,8 +952,8 @@ const toBlob=(c,t,q)=>new Promise(ok=>c.toBlob(ok,t,q));
 function lib1(src,name){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=()=>window[name]?ok(window[name]):no(new Error("load"));s.onerror=()=>{s.remove();no(new Error("load"))};document.head.appendChild(s)})}
 async function lib(srcs,name){if(window[name])return window[name];for(const u of srcs){try{return await lib1(u,name)}catch(e){}}throw new Error("load")}
 const LIBS={zip:[["https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js","https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"],"JSZip"],pdf:[["https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"],"jspdf"],ppt:[["https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js","https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"],"PptxGenJS"]};
-const failMsg=(e,what)=>msg(e&&e.message==="load"?"Nu am putut încărca componenta pentru "+what+". Reîncarcă pagina și încearcă din nou.":"Ceva n-a mers la pregătirea fișierului "+what+". Încearcă din nou.")
-function report(r,name){msg(r==="ok"?"Descărcat: "+name:r==="declined"?"Descărcare anulată.":"Nu s-a putut descărca aici. Deschide pagina în browser.")}
+const failMsg=(e,what)=>{lastErr=what+": "+String(e&&e.message||e||"").slice(0,160);msgHelp(e&&e.message==="load"?"Nu am putut încărca componenta pentru "+what+". Reîncarcă pagina și încearcă din nou.":"Ceva n-a mers la pregătirea fișierului "+what+". Încearcă din nou.","descarc")}
+function report(r,name){if(r==="fail"){lastErr="descărcare: "+name;msgHelp("Nu s-a putut descărca aici. Deschide pagina în browser.","descarc");return}msg(r==="ok"?"Descărcat: "+name:"Descărcare anulată.")}
 async function exportPNG(){const name=baseName()+".png";report(await saveFile(name,await toBlob(full(P()),"image/png")),name)}
 async function exportZIP(){msg("Pregătesc imaginile…");try{const JSZip=await lib(...LIBS.zip);const z=new JSZip();for(let i=0;i<cur.pages.length;i++)z.file(baseName()+"-"+String(i+1).padStart(2,"0")+".png",await toBlob(full(cur.pages[i]),"image/png"));const name=baseName()+".zip";report(await saveFile(name,await z.generateAsync({type:"blob"})),name)}catch(e){failMsg(e,"arhivă")}}
 async function exportPDF(){msg("Pregătesc PDF-ul…");try{const J=await lib(...LIBS.pdf);const Fm=FMTS[cur.fmt];let w,h,unit;
@@ -1042,7 +1075,7 @@ async function buildLib(){const box=$("lib");box.innerHTML="";const all=(await D
   const row=el("div",{class:"row"}),op=el("button",{type:"button",class:"small main"},"Deschide"),du=el("button",{type:"button",class:"small"},"Duplică"),de=el("button",{type:"button",class:"small"},"Șterge");
   op.onclick=()=>openMat(o,false);du.onclick=()=>openMat(o,true);de.onclick=async()=>{if(de.dataset.sure){await DB.del(o.id);if(cur.id===o.id){cur.id=null;savedSig=snap();histUI("")}buildLib()}else{de.dataset.sure="1";de.textContent="Sigur? Apasă iar"}};
   row.append(op,du,de);it.appendChild(row);box.appendChild(it)}}
-async function openMat(o,dup){flush();if(tooNew(o)){msg("Materialul a fost făcut cu o versiune mai nouă a aplicației. Reîncarcă pagina (Ctrl+F5) și încearcă din nou.");location.hash="creeaza";return}o=upMat(o);cur={id:dup?null:o.id,kind:o.kind,fmt:o.fmt,pages:JSON.parse(JSON.stringify(o.pages)),sel:0};await Promise.all(cur.pages.map(p=>loadImg(p.photo)));rebase();makeVariants(false);location.hash="creeaza";buildAll();msg(dup?"Copie nouă. Se salvează singură când o modifici.":"")}
+async function openMat(o,dup){flush();if(tooNew(o)){location.hash="creeaza";msgHelp("Materialul a fost făcut cu o versiune mai nouă a aplicației. Reîncarcă pagina (Ctrl+F5) și încearcă din nou.","versiune");return}o=upMat(o);cur={id:dup?null:o.id,kind:o.kind,fmt:o.fmt,pages:JSON.parse(JSON.stringify(o.pages)),sel:0};await Promise.all(cur.pages.map(p=>loadImg(p.photo)));rebase();makeVariants(false);location.hash="creeaza";buildAll();msg(dup?"Copie nouă. Se salvează singură când o modifici.":"")}
 async function backupOut(){flush();const data={app:"atelierul-de-brand",v:3,matV:MAT_V,brand,materials:await DB.all()};return saveFile("backup-atelier-"+new Date().toISOString().slice(0,10)+".json",new Blob([JSON.stringify(data)],{type:"application/json"}))}
 $("bkOut").onclick=async()=>{const r=await backupOut();$("bkMsg").textContent=r==="ok"?"Backup descărcat.":r==="declined"?"Descărcare anulată.":"Nu s-a putut descărca aici."};
 /* încarcă un backup; întoarce mesajul pentru om și dacă a mers */
@@ -1114,9 +1147,64 @@ function buildAcasa(){const mac=isMacSafari,box=$("aSteps");box.innerHTML="";
 $("aBk").onclick=async()=>{const r=await backupOut();$("aMsg").textContent=r==="ok"?"Am descărcat fișierul cu brandul și materialele tale. Acum deschide Atelierul "+(isMacSafari?"din Dock":"de pe ecran")+" și, la primul pas, apasă „Am deja un brand: încarcă backup-ul”. Fișierul e în „Descărcări”.":"Nu s-a putut descărca fișierul. Încearcă din nou."};
 $("aLater").onclick=()=>{try{localStorage.setItem("atelier-acasa","aici")}catch(e){}location.hash=wasSetup()?"creeaza":"start"};
 
+/* Ai nevoie de ajutor? Problemele grupate pe teme; la fiecare, pașii pe care omul îi face singur și „Scrie-i Mariei”.
+   Aici intră doar ce există deja în aplicație (de exemplu, Google Drive și codul de acces se adaugă când apar). */
+const APP_V="2026-12-05"; /* se schimbă la fiecare publicare: apare în mesajele trimise Mariei */
+let lastErr="";
+window.addEventListener("error",e=>{lastErr=String(e.message||"eroare").slice(0,200)});
+window.addEventListener("unhandledrejection",e=>{lastErr=String(e.reason&&e.reason.message||e.reason||"eroare").slice(0,200)});
+const HELP=[
+ {g:"Brandul și materialele mele",q:[
+  {id:"disparut",t:"Mi-au dispărut brandul și materialele",s:["Verifică dacă ai deschis Atelierul din același loc ca de obicei: de pe iconița de pe ecran sau din browser. Pe iPhone, iPad și Mac, cele două au memorii separate.","Verifică dacă nu ești într-o fereastră privată (incognito). Acolo nu se păstrează nimic după ce o închizi.","Dacă ai un backup descărcat: „Materialele mele” → „Încarcă backup”.","Dacă n-ai backup, din păcate datele nu se pot recupera: ele stau doar pe dispozitivul tău, nu la noi. Fișierele pe care le-ai descărcat sunt în continuare în telefon sau în calculator.","Ca să nu se mai întâmple: pune Atelierul pe ecran și descarcă fiecare material imediat ce l-ai terminat."],a:["Deschide „Materialele mele”","#materiale"]},
+  {id:"dispozitive",t:"Văd alte materiale pe telefon decât pe calculator",s:["E normal: fiecare telefon sau calculator își ține materialele lui.","Ca să le muți: pe primul, „Materialele mele” → „Descarcă backup”. Pe al doilea, „Materialele mele” → „Încarcă backup” și alegi fișierul."]},
+  {id:"gresit",t:"Am greșit ceva și vreau să revin",s:["Apasă „↶ Anulează”, deasupra materialului. Poți merge înapoi mulți pași.","„↷ Refă” te aduce înapoi la ce ai anulat."]},
+  {id:"salveaza",t:"Unde e butonul „Salvează”?",s:["Nu mai e nevoie de el: tot ce faci se salvează singur în „Materialele mele”. Deasupra materialului scrie „✓ Salvat automat”.","Ca să faci un material nou de același fel, apasă „+ Începe unul nou”."]},
+  {id:"sters",t:"Am șters din greșeală un material",s:["Dacă ai un backup mai vechi, încarcă-l din „Materialele mele” → „Încarcă backup”. Materialul revine lângă cele pe care le ai acum.","Fără backup, materialul nu se mai poate recupera."]},
+  {id:"versiune",t:"Un material nu se deschide și scrie că e „dintr-o versiune mai nouă”",s:["Reîncarcă pagina: pe calculator, Ctrl+F5 (pe Mac, Cmd+Shift+R).","Pe telefon: închide Atelierul de tot și deschide-l din nou."]}]},
+ {g:"Logo și poze",q:[
+  {id:"poza",t:"Nu pot încărca logo-ul sau o poză",s:["Folosește un fișier PNG sau JPG.","Pozele de pe iPhone pot fi în format HEIC. Fă o captură de ecran a pozei sau trimite-ți-o pe email, apoi încearcă din nou."]},
+  {id:"neclar",t:"Logo-ul arată neclar sau pixelat",s:["Încarcă logo-ul la o mărime mai mare (cel puțin 1000 de pixeli lățime), ideal PNG cu fundal transparent.","Îl găsești de obicei la cel care ți l-a făcut."]},
+  {id:"greu",t:"Aplicația merge greu după ce am pus o poză",s:["Poza e probabil foarte mare. Încearcă o variantă mai mică, de exemplu o captură de ecran a ei."]}]},
+ {g:"Texte și aspect",q:[
+  {id:"text",t:"Textul meu s-a micșorat sau nu încape",s:["Aplicația micșorează textul ca să încapă frumos. Scurtează-l: titlurile arată cel mai bine sub 8 cuvinte.","Încearcă și altă propunere de design: unele au mai mult loc pentru text."]},
+  {id:"semne",t:"Apar semne ciudate în loc de litere",s:["Unele emoji și simboluri nu există în fonturile brandului. Scoate-le din text."]}]},
+ {g:"Descărcare",q:[
+  {id:"descarc",t:"Apăs „Descarcă” și nu se întâmplă nimic",s:["Verifică dacă ai internet și reîncarcă pagina.","Dacă ai un program care blochează reclamele, oprește-l pentru Atelier.","Încearcă din alt browser (Chrome sau Safari)."]},
+  {id:"unde",t:"Nu găsesc fișierul descărcat",s:["iPhone și iPad: aplicația „Fișiere” → „Descărcări”.","Android: aplicația „Fișiere” sau „Descărcări”.","Calculator: dosarul „Descărcări” (Downloads)."]},
+  {id:"tipartel",t:"Fișierul pentru tipar nu se descarcă pe telefon",s:["Fișierele de tipar au nevoie de multă memorie. Încearcă de pe calculator."]},
+  {id:"pptx",t:"PowerPoint-ul arată altfel pe calculatorul meu",s:["Probabil nu ai instalate fonturile brandului. Le descarci gratuit de pe fonts.google.com (numele lor sunt în „Brandul meu”), le instalezi și deschizi din nou fișierul.","Google Slides și Keynote pot arăta mici diferențe față de PowerPoint."]}]},
+ {g:"Tipografie",q:[
+  {id:"tipografie",t:"Tipografia spune că fișierul nu e bun",s:["Spune-le că e PDF cu margine de tăiere de 3 mm pe fiecare parte, la 300 dpi.","Dacă cer alt fel de fișier (de exemplu CMYK), scrie-i Mariei."]},
+  {id:"culori",t:"Culorile tipărite diferă de cele de pe ecran",s:["E normal până la un punct: ecranul luminează, hârtia nu.","Cere o probă de tipar înainte de tiraje mari."]}]},
+ {g:"Configurare",q:[
+  {id:"site",t:"Aplicația nu mi-a citit site-ul",s:["Unele site-uri nu permit citirea. Alege culorile și fonturile din pașii următori sau din „Brandul meu”."]},
+  {id:"culorilogo",t:"Culorile luate din logo nu sunt cele bune",s:["Le poți schimba oricând din „Brandul meu” → culorile."],a:["Deschide „Brandul meu”","#brand"]}]},
+ {g:"Aplicația",q:[
+  {id:"veche",t:"Văd varianta veche a aplicației",s:["Reîncarcă pagina: pe calculator, Ctrl+F5 (pe Mac, Cmd+Shift+R).","Pe telefon: închide Atelierul de tot și deschide-l din nou."]},
+  {id:"ecran",t:"Cum pun Atelierul pe ecranul telefonului",s:["iPhone și iPad: în Safari, butonul „Partajează” (pătratul cu săgeată) → „Adaugă pe ecranul principal”.","Android: în Chrome, meniul cu trei puncte → „Instalează aplicația” sau „Adaugă pe ecranul de pornire”.","Mac: în Safari, „Fișier” → „Adaugă în Dock”.","Dacă ai lucrat deja în browser, ia-ți brandul cu tine: „Materialele mele” → „Descarcă backup”, apoi, în Atelierul de pe ecran, la primul pas, „Am deja un brand: încarcă backup-ul”."],home:1},
+  {id:"buton",t:"Un buton nu merge sau ceva arată ciudat",s:["Reîncarcă pagina.","Dacă problema rămâne, scrie-i Mariei: o rezolvă pentru toți."]}]}];
+function devInfo(){const u=navigator.userAgent;
+ const os=/iPhone/.test(u)?"iPhone":/iPad/.test(u)||(isIOS&&/Macintosh/.test(u))?"iPad":/Android/.test(u)?"Android":/Windows/.test(u)?"Windows":/Macintosh/.test(u)?"Mac":/Linux/.test(u)?"Linux":"alt sistem";
+ const br=/Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/CriOS/.test(u)?"Chrome":/FxiOS|Firefox/.test(u)?"Firefox":/Chrome\//.test(u)?"Chrome":/Safari\//.test(u)?"Safari":"alt browser";
+ const re={Safari:/Version\/([\d.]+)/,Chrome:/(?:Chrome|CriOS)\/(\d+)/,Firefox:/(?:Firefox|FxiOS)\/(\d+)/,Edge:/Edg\/(\d+)/,Opera:/OPR\/(\d+)/}[br],v=re&&(u.match(re)||[])[1]||"";
+ return os+" · "+br+(v?" "+v.split(".").slice(0,2).join("."):"")+" · ecran "+innerWidth+" × "+innerHeight+" · aplicația de pe ecran: "+(standalone?"da":"nu")}
+function reportMail(title){flush();const c=svContact(),pg=P(),who=[c.name,c.email].filter(x=>String(x||"").trim()).join(", ");
+ const body="Bună, Maria,\n\nAm o problemă în Atelierul de brand: "+title+"\n\nCe s-a întâmplat:\n\n\nCe încercam să fac:\n\n\nAm atașat o captură de ecran.\n"+(who?"\n"+who+"\n":"")+
+  "\n---\nDetalii pentru Maria (completate automat, nu le schimba):\nVersiunea aplicației: "+APP_V+"\nDispozitiv: "+devInfo()+"\nMaterial deschis: "+KINDS[cur.kind].n+" · "+FMTS[cur.fmt].n+" · pagina "+(cur.sel+1)+" din "+cur.pages.length+" · "+PT[pg.pt].n+" · așezarea "+pg.layout+" · fundal "+pg.bg+"\nUltima eroare: "+(lastErr||"niciuna");
+ location.href="mailto:"+SV.mail+"?subject="+encodeURIComponent("Atelierul de brand – problemă: "+title)+"&body="+encodeURIComponent(body);
+ $("hMsg").textContent="Am deschis emailul. Scrie ce s-a întâmplat, atașează o captură de ecran și apasă trimite. Dacă Maria îți cere backup-ul, îl descarci din „Materialele mele”."}
+function buildAjutor(open){const box=$("helpList");if(!box.children.length){
+ for(const G of HELP){const gr=el("div",{class:"hgroup"});gr.appendChild(el("h3",{},G.g));
+  for(const q of G.q){const d=el("details",{class:"hq",id:"h-"+q.id}),sm=el("summary",{},q.t),b=el("div",{class:"hbody"}),ol=el("ol");for(const t of q.s)ol.appendChild(el("li",{},t));b.appendChild(ol);
+   const row=el("div",{class:"row"});if(q.a){const a=el("a",{href:q.a[1],class:"btnlink"},q.a[0]);row.appendChild(a)}if(q.home&&needHome())row.appendChild(el("a",{href:"#acasa"},"Vezi pașii cu poze"));
+   const w=el("button",{type:"button",class:"small"},"N-a mers? Scrie-i Mariei");w.onclick=()=>reportMail(q.t);row.appendChild(w);b.appendChild(row);d.append(sm,b);gr.appendChild(d)}
+  box.appendChild(gr)}}
+ $("hMsg").textContent="";if(open){const d=$("h-"+open);if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:"start",behavior:"smooth"}),0)}}else scrollTo(0,0)}
+$("hReport").onclick=()=>reportMail("altă problemă");
+
 /* routing */
-const PAGES=["acasa","start","creeaza","materiale","brand","servicii"];
-function route(){const p=(location.hash||"#creeaza").slice(1);const page=PAGES.includes(p)?p:"creeaza";if(page!=="creeaza")flush();for(const s of PAGES)$("p-"+s).hidden=s!==page;if(page==="acasa")buildAcasa();$("homeLine").hidden=!needHome();if(page==="start"){startWizard(!wasSetup());}for(const a of document.querySelectorAll("nav a"))a.setAttribute("aria-current",a.dataset.p===page?"page":"false");if(page==="materiale")buildLib();if(page==="brand")drawBrandPrev();if(page==="servicii")buildServicii();if(page==="creeaza"){buildAll()}}
+const PAGES=["acasa","ajutor","start","creeaza","materiale","brand","servicii"];
+function route(){let p=(location.hash||"#creeaza").slice(1),sub="";if(p.startsWith("ajutor-")){sub=p.slice(7);p="ajutor"}const page=PAGES.includes(p)?p:"creeaza";if(page!=="creeaza")flush();for(const s of PAGES)$("p-"+s).hidden=s!==page;if(page==="acasa")buildAcasa();if(page==="ajutor")buildAjutor(sub);$("homeLine").hidden=!needHome();if(page==="start"){startWizard(!wasSetup());}for(const a of document.querySelectorAll("nav a"))a.setAttribute("aria-current",a.dataset.p===page?"page":"false");if(page==="materiale")buildLib();if(page==="brand")drawBrandPrev();if(page==="servicii")buildServicii();if(page==="creeaza"){buildAll()}}
 window.addEventListener("hashchange",route);
 
 /* start */
